@@ -104,3 +104,13 @@ associations, unknown points, missing coordinates, review margins, projected CRS
 nonfinite coordinates, border-versus-corner contact and stable IDs/order. All 11 offline
 tests pass together; the separately opt-in Desktop lifecycle test passed earlier.
 The GIS package is optional for ordinary graph ingestion/querying.
+
+### Independent metadata investigation
+
+We also investigated the public sources ourselves. A fresh legacy export still has
+missing coordinates and no `_101` association. The API confirms both exact IDs but
+provides only an inventory, while its verified Riga PM2.5 download query still returns
+the two existing series. The official 2021 report provides historical LV0RKR9 coordinate
+evidence and a Centrs candidate, retained for review rather than imported. See
+[metadata research](metadata_research.md) for sources, snapshots, failures and the
+remaining exact identity, coordinate-datum and location-history checks.
