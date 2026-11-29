@@ -4,8 +4,16 @@ Uses the Role 2 graph code (src/graph): the same normalization, ids, revisions a
 MERGE logic as `python -m src.graph ingest`, so replay and ingest build the same graph.
 Replay only adds the streaming part: event-time order, speed and a time window.
 
+Episodes: the Role 2 code deletes all episodes whenever an observation changes, and
+rebuilds them on request. By default replay rebuilds them once at the end. With
+--live-episodes it sends each data hour (all sensors) in one transaction together with
+the rebuild, so a dashboard always sees up-to-date episodes during the stream. The
+rebuild reads all observations, so use a short time window for live demos.
+
 Run from the project root, for example:
     python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --speed 24
+    python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 \
+        --start 2026-10-16 --end 2026-10-19 --speed 1 --live-episodes
     python -m src.replay.replay data/raw/eea/riga_pm25/SPO-LV0RKR9_06001_101.parquet \
         --revision 1 --source-timezone Etc/GMT-1 --start 2024-01-01 --end 2024-02-01 --speed 0
 """
@@ -33,14 +41,16 @@ def parse_args():
     parser.add_argument("--speed", type=float, default=24, help="hours of data per second, 0 = no waiting")
     parser.add_argument("--start", help="first event time to include (UTC), e.g. 2026-10-01")
     parser.add_argument("--end", help="stop before this event time (UTC), e.g. 2026-10-08")
-    parser.add_argument("--rebuild-every", type=float, default=0,
-                        help="rebuild episodes every N hours of data during the stream, 0 = only at the end")
+    parser.add_argument("--live-episodes", action="store_true",
+                        help="send each data hour together with an episode rebuild (for a live dashboard)")
     parser.add_argument("--no-episodes", action="store_true", help="do not rebuild episodes at the end")
     parser.add_argument("--metadata", type=Path, default=DEFAULT_METADATA, help="EEA station metadata CSV")
     args = parser.parse_args()
 
-    if args.speed < 0 or args.rebuild_every < 0:
-        parser.error("--speed and --rebuild-every cannot be negative")
+    if args.speed < 0:
+        parser.error("--speed cannot be negative")
+    if args.live_episodes and args.no_episodes:
+        parser.error("--live-episodes and --no-episodes cannot be used together")
     if args.revision < 0:
         parser.error("--revision cannot be negative")
     return args
@@ -97,29 +107,53 @@ def connect():
     return driver
 
 
-def replay(session, records, speed, rebuild_every=0):
-    """Send records one by one, waiting so that data time follows the speed."""
-    counts = Counter()
-    first_event = pd.Timestamp(records[0]["start"])
-    next_rebuild = rebuild_every
-    wall_start = time.monotonic()
+def group_by_hour(records):
+    """Records that share the same event time, in order: [[r, r, ...], [r, ...], ...]."""
+    groups = []
+    for record in records:
+        if groups and groups[-1][0]["start"] == record["start"]:
+            groups[-1].append(record)
+        else:
+            groups.append([record])
+    return groups
 
-    for number, record in enumerate(records, start=1):
-        data_hours = (pd.Timestamp(record["start"]) - first_event).total_seconds() / 3600
+
+def ingest_with_episodes(tx, records):
+    """Store records and rebuild episodes in one transaction, so readers never see them missing."""
+    counts = ingest_batch(tx, records)
+    counts["episodes"] = rebuild(tx)
+    return counts
+
+
+def replay(session, records, speed, live_episodes=False):
+    """Send records in event-time order, waiting so that data time follows the speed.
+
+    Normally one record per transaction. With live_episodes, one data hour per
+    transaction, together with the episode rebuild.
+    """
+    counts = Counter()
+    batches = group_by_hour(records) if live_episodes else [[record] for record in records]
+    write = ingest_with_episodes if live_episodes else ingest_batch
+    first_event = pd.Timestamp(records[0]["start"])
+    wall_start = time.monotonic()
+    sent = 0
+
+    for batch in batches:
+        data_hours = (pd.Timestamp(batch[0]["start"]) - first_event).total_seconds() / 3600
         if speed > 0:
             wait = wall_start + data_hours / speed - time.monotonic()
             if wait > 0:
                 time.sleep(wait)
 
-        if rebuild_every and data_hours >= next_rebuild:
-            counts["episode_rebuilds"] += 1
-            session.execute_write(rebuild)
-            next_rebuild += rebuild_every
+        result = session.execute_write(write, batch)
+        episodes = result.pop("episodes", None)
+        counts.update(result)
+        if episodes is not None:
+            counts["episodes"] = episodes  # latest count, not a sum
 
-        counts.update(session.execute_write(ingest_batch, [record]))
-
-        if number % 1000 == 0:
-            print(f"  {number}/{len(records)} records, data time {record['start']}")
+        if sent // 1000 != (sent + len(batch)) // 1000:
+            print(f"  {sent + len(batch)}/{len(records)} records, data time {batch[0]['start']}")
+        sent += len(batch)
 
     data_hours = (pd.Timestamp(records[-1]["start"]) - first_event).total_seconds() / 3600
     return counts, time.monotonic() - wall_start, data_hours
@@ -141,8 +175,8 @@ def main():
         with driver.session(database=os.getenv("NEO4J_DATABASE", "neo4j")) as session:
             print(f"Replaying {len(records)} records from {records[0]['start']} "
                   f"at speed {args.speed} hours/second")
-            counts, seconds, data_hours = replay(session, records, args.speed, args.rebuild_every)
-            if not args.no_episodes:
+            counts, seconds, data_hours = replay(session, records, args.speed, args.live_episodes)
+            if not args.no_episodes and not args.live_episodes:
                 counts["episodes"] = session.execute_write(rebuild)
     finally:
         driver.close()

@@ -133,7 +133,7 @@ python -m src.replay.generate_fake_data
 python -m src.graph schema
 python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --end 2026-10-01T01:00Z --no-episodes --speed 0
 python -m src.graph geography --districts data/processed/geography/districts.csv --mappings data/sample/mappings.csv --neighbours data/processed/geography/neighbours.csv
-python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --speed 2 --rebuild-every 6
+python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --speed 0
 python -m src.replay.replay data/sample/synthetic_rev2.parquet --revision 2 --speed 0
 
 # Real EEA data: times are UTC+1, so a source time zone is required
@@ -142,3 +142,27 @@ python -m src.replay.replay data/raw/eea/riga_pm25/SPO-LV0RKR9_06001_101.parquet
 
 `--speed` is hours of data per second (0 = no waiting), `--start` is included and `--end`
 is excluded (UTC). Running the same file and revision again changes nothing.
+
+Dashboard (map of districts with active episodes, PM2.5 per sensor, neighbour overlaps):
+
+```powershell
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+Live demo: "Follow replay" shows the latest hour in the database, so start from an empty
+database: `docker compose down -v` deletes all local Neo4j data, then start it again with
+`docker compose up -d --wait`. Run the first three
+demo commands (schema, sensors, geography), start the dashboard, turn on "Follow replay"
+and stream a few days with `--live-episodes`, which keeps episodes up to date during the
+stream (about 1 hour of data per second with 10 sensors):
+
+```powershell
+python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --start 2026-10-15 --end 2026-10-20 --speed 1 --live-episodes
+```
+
+Benchmark for the research question (stored episodes vs raw observations), on real data:
+
+```powershell
+python -m src.replay.benchmark --sensor EEA:LV/SPO-LV0RKR9_06001_101 --start 2024-01-01 --windows 1,7,30,90
+```

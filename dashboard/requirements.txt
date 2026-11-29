@@ -1,0 +1,6 @@
+# Dashboard packages, on top of the graph and geography requirements
+-r ../requirements-geography.txt
+python-dotenv==1.2.4
+streamlit==1.67.0
+folium==1.0.0
+streamlit-folium==0.28.1

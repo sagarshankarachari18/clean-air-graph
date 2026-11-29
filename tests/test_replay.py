@@ -12,7 +12,7 @@ import pandas as pd
 
 from src.graph.model import episodes, normalize, revision_status
 from src.replay import generate_fake_data as fake
-from src.replay.replay import load_records
+from src.replay.replay import group_by_hour, load_records
 
 ROOT = Path(__file__).resolve().parents[1]
 REAL_HOURLY = ROOT / "data/raw/eea/riga_pm25/SPO-LV0RKR9_06001_101.parquet"
@@ -111,6 +111,14 @@ class LoadRecordsTests(unittest.TestCase):
         times = {pd.Timestamp(r["start"]) for r in records}
         self.assertEqual(min(times), pd.Timestamp("2026-10-02", tz="UTC"))
         self.assertEqual(max(times), pd.Timestamp("2026-10-02 23:00", tz="UTC"))
+
+    def test_live_mode_sends_one_data_hour_per_batch(self):
+        records, _ = load_records([self.write(self.observations)], 1, end="2026-10-02")
+        groups = group_by_hour(records)
+        self.assertEqual(len(groups), 24)
+        self.assertEqual(sum(len(g) for g in groups), len(records))
+        self.assertTrue(all(len({r["start"] for r in g}) == 1 for g in groups))
+        self.assertTrue(all(len(g) <= len(fake.SENSORS) for g in groups))
 
     def test_naive_eea_times_need_a_source_timezone(self):
         naive = self.observations.head(3).copy()
