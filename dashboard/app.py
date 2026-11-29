@@ -15,6 +15,8 @@ import folium
 import geopandas as gpd
 import pandas as pd
 import streamlit as st
+from branca.element import MacroElement
+from jinja2 import Template
 from neo4j import GraphDatabase
 from streamlit_folium import st_folium
 
@@ -24,6 +26,15 @@ BOUNDARIES = ROOT / "data" / "raw" / "geography" / "apkaimes.gpkg"
 SENSOR_COORDINATES = ROOT / "data" / "sample" / "sensors.csv"
 THRESHOLD = 15  # µg/m3, same as the episode rule
 CHART_DAYS = 3  # days shown before and after the selected hour
+
+# Map colours: district fill per status, and sensor dots
+COLOURS = {
+    "active episode": "#d7301f",
+    "no episode": "#d9d9d9",
+    "no sensor": "#ffffff",
+    "sensor above 15": "#7f0000",
+    "sensor below 15": "#ffffff",
+}
 
 # Queries that only the dashboard needs. The analysis queries come from cypher/.
 SENSORS_QUERY = """
@@ -53,6 +64,17 @@ WHERE e.start < datetime($to) AND e.end > datetime($from)
 RETURN d.name AS district, e.start AS start, e.end AS end,
        duration.inSeconds(e.start, e.end).seconds / 3600 AS hours
 ORDER BY start, district
+"""
+# The hour with the most districts in an episode. The count can only grow when an
+# episode starts, so it is enough to check the start times.
+BUSIEST_HOUR_QUERY = """
+MATCH (e:Episode)-[:IN_DISTRICT]->(:District)
+WITH DISTINCT e.start AS t
+MATCH (x:Episode)-[:IN_DISTRICT]->(d:District)
+WHERE x.start <= t AND t < x.end
+RETURN t AS at, count(DISTINCT d) AS districts
+ORDER BY districts DESC, at
+LIMIT 1
 """
 
 
@@ -106,16 +128,59 @@ def iso(moment):
 
 # ---------- Page parts ----------
 
+class MapLegend(MacroElement):
+    """A small legend box in the bottom-left corner of the map (a Leaflet control)."""
+
+    _template = Template("""
+        {% macro script(this, kwargs) %}
+        var legend = L.control({position: "bottomleft"});
+        legend.onAdd = function () {
+            var div = L.DomUtil.create("div");
+            div.style.cssText = "background: white; padding: 8px 10px; border-radius: 4px; "
+                + "box-shadow: 0 1px 4px rgba(0,0,0,0.4); font: 13px sans-serif; line-height: 22px;";
+            div.innerHTML = {{ this.html | tojson }};
+            return div;
+        };
+        legend.addTo({{ this._parent.get_name() }});
+        {% endmacro %}
+    """)
+
+    def __init__(self):
+        super().__init__()
+        square = '<span style="display:inline-block;width:14px;height:14px;margin-right:6px;' \
+                 'vertical-align:middle;border:1px solid #444;background:{}"></span>{}'
+        dot = '<span style="display:inline-block;width:12px;height:12px;margin:0 7px 0 1px;' \
+              'vertical-align:middle;border:2px solid #222;border-radius:50%;background:{}"></span>{}'
+        self.html = "<br>".join([
+            square.format(COLOURS["active episode"], "Active episode"),
+            square.format(COLOURS["no episode"], "No episode"),
+            square.format(COLOURS["no sensor"], "No sensor"),
+            dot.format(COLOURS["sensor above 15"], f"Sensor above {THRESHOLD} µg/m³"),
+            dot.format(COLOURS["sensor below 15"], f"Sensor at or below {THRESHOLD}"),
+        ])
+
+
+def district_status(district_id, active_ids, districts_with_sensor):
+    if district_id in active_ids:
+        return "active episode"
+    return "no episode" if district_id in districts_with_sensor else "no sensor"
+
+
 def district_map(districts, active_ids, sensors, values):
-    m = folium.Map(location=[56.95, 24.11], zoom_start=11, tiles="OpenStreetMap")
+    m = folium.Map(location=[56.95, 24.11], zoom_start=11, tiles=None)
+    # Faded background map, so the district colours stand out
+    folium.TileLayer("OpenStreetMap", opacity=0.35).add_to(m)
+
+    with_sensor = set(sensors["district_id"])
     shown = districts.assign(status=districts["district_id"].map(
-        lambda d: "active episode" if d in active_ids else "no episode"))
+        lambda d: district_status(d, active_ids, with_sensor)))
 
     folium.GeoJson(
         shown,
         style_function=lambda f: {
-            "fillColor": "#d7301f" if f["properties"]["status"] == "active episode" else "#cccccc",
-            "color": "#555555", "weight": 1, "fillOpacity": 0.55,
+            "fillColor": COLOURS[f["properties"]["status"]],
+            "fillOpacity": 0.15 if f["properties"]["status"] == "no sensor" else 0.75,
+            "color": "#333333", "weight": 1.2,
         },
         tooltip=folium.GeoJsonTooltip(fields=["name", "status"], aliases=["District", "Status"]),
     ).add_to(m)
@@ -125,11 +190,14 @@ def district_map(districts, active_ids, sensors, values):
         for s in readings.dropna(subset=["lat", "lon"]).itertuples():
             has_value = pd.notna(s.value) and s.valid
             text = f"{s.value:.1f} µg/m³" if has_value else "no valid value"
+            above = has_value and s.value > THRESHOLD
             folium.CircleMarker(
-                [s.lat, s.lon], radius=7, weight=2, color="#222222", fill=True, fill_opacity=0.9,
-                fill_color="#7f0000" if has_value and s.value > THRESHOLD else "#ffffff",
+                [s.lat, s.lon], radius=7, weight=2, color="#222222", fill=True, fill_opacity=1,
+                fill_color=COLOURS["sensor above 15" if above else "sensor below 15"],
                 tooltip=f"{s.district}: {text}",
             ).add_to(m)
+
+    MapLegend().add_to(m)
     return m
 
 
@@ -147,7 +215,7 @@ def show(at, sensors, districts):
     right.metric(f"Sensors above {THRESHOLD} µg/m³", f"{len(above)} of {len(sensors)}")
 
     st.subheader("Districts")
-    st.caption("Red: active episode (24 h mean above 15 µg/m³). Dots: sensors, dark when the hourly value is above 15.")
+    st.caption("An episode is active when the 24 h mean PM2.5 is above 15 µg/m³. Hover over a district or sensor for details.")
     st_folium(district_map(districts, active_ids, sensors, values), height=480,
               use_container_width=True, returned_objects=[], key="map")
 
@@ -206,13 +274,20 @@ def main():
         st.stop()
     districts = load_districts()
     first, last = query(TIME_RANGE_QUERY).iloc[0]
+    # Open on the hour with the most districts in an episode, so the map is not empty
+    busiest = query(BUSIEST_HOUR_QUERY)
+    start_at = busiest.iloc[0]["at"] if not busiest.empty else first
+    start_at = min(max(start_at, first), last)
 
     with st.sidebar:
         st.header("Time")
         follow = st.toggle("Follow replay (refresh every 5 s)", help="Always show the latest hour in the database")
-        day = st.date_input("Day (UTC)", value=first.date(), min_value=first.date(), max_value=last.date(), disabled=follow)
-        hour = st.slider("Hour (UTC)", 0, 23, 12, disabled=follow)
+        day = st.date_input("Day (UTC)", value=start_at.date(), min_value=first.date(), max_value=last.date(), disabled=follow)
+        hour = st.slider("Hour (UTC)", 0, 23, start_at.hour, disabled=follow)
         st.caption(f"Data from {first:%Y-%m-%d} to {last:%Y-%m-%d %H:%M} UTC")
+        if not busiest.empty:
+            st.caption(f"Opens on {start_at:%Y-%m-%d %H:%M}, when the most districts ({busiest.iloc[0]['districts']}) "
+                       "have an episode.")
 
     if follow:
         @st.fragment(run_every="5s")
