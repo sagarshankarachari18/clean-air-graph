@@ -9,8 +9,8 @@ from pathlib import Path
 import pandas as pd
 from neo4j import GraphDatabase
 
-from .model import neighbour_pairs, normalize
-from .store import ROOT, geography, ingest_batch, rebuild
+from .model import neighbour_pairs, normalize, normalize_candidate_mapping, CANDIDATE_FIELDS
+from .store import ROOT, geography, ingest_batch, rebuild, candidate_locations
 
 
 def csv_rows(path, fields):
@@ -39,6 +39,8 @@ def main():
     geo = sub.add_parser('geography')
     for flag in ('districts', 'mappings', 'neighbours'):
         geo.add_argument('--'+flag, required=True)
+    candidate = sub.add_parser('candidate-locations', help='Import provisional location evidence; excluded from analysis')
+    candidate.add_argument('--file', required=True)
     query = sub.add_parser('query')
     query.add_argument('file')
     query.add_argument('--params', default='{}', help='JSON object')
@@ -98,6 +100,11 @@ def main():
                 if len({m['sensor_id'] for m in mappings}) != len(mappings):
                     raise ValueError('multiple mappings per sensor')
                 s.execute_write(geography, districts, mappings, edges)
+            elif args.command == 'candidate-locations':
+                candidates = [normalize_candidate_mapping(row) for row in csv_rows(args.file, CANDIDATE_FIELDS)]
+                if len({row['id'] for row in candidates}) != len(candidates):
+                    raise ValueError('duplicate candidate evidence')
+                print(json.dumps({'provisional_locations': s.execute_write(candidate_locations, candidates)}))
             elif args.command == 'query':
                 for row in s.run(Path(args.file).read_text(), **json.loads(args.params)):
                     print(json.dumps(row.data(), default=str))

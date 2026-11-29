@@ -100,3 +100,18 @@ def geography(tx, districts, mappings, edges):
         tx.run('''MATCH (a:District {id:$a}), (b:District {id:$b})
             MERGE (a)-[r:NEIGHBOUR_OF]->(b) SET r.shared_border_m=$shared_border_m''', **e).consume()
     invalidate(tx)
+
+
+def candidate_locations(tx, mappings):
+    """Persist review evidence without changing verified locations or episodes."""
+    lock(tx)
+    for mapping in mappings:
+        known = tx.run('''MATCH (s:Sensor {id:$sensor_id}), (d:District {id:$district_id})
+            RETURN s.station_id AS station''', **mapping).single()
+        if not known or not known['station'] or known['station'] != mapping['station_id']:
+            raise ValueError('candidate requires an existing district and exact known sensor/station association')
+        tx.run('''MATCH (s:Sensor {id:$sensor_id}), (d:District {id:$district_id})
+            MERGE (s)-[r:CANDIDATE_LOCATED_IN {id:$id}]->(d)
+            ON CREATE SET r.created_at=datetime()
+            SET r += $properties''', **mapping, properties=mapping).consume()
+    return len(mappings)

@@ -135,3 +135,33 @@ class Neo4jIntegration(unittest.TestCase):
             daily = normalize(dict(rows()[0],AggType='day',End='2025-01-02T00:00Z'),1)
             self.assertEqual(ingest([daily])['imported'],1)
             self.assertEqual(s.execute_write(rebuild),3)
+
+            # Provisional locations are visible evidence, never analytical locations.
+            from src.graph.model import normalize_candidate_mapping
+            from src.graph.store import candidate_locations
+            review_point = 'SYNTHETIC/REVIEW'
+            ingest([normalize(r,1,metadata={review_point:'SYNTHETIC-STATION'})
+                    for r in rows(review_point)])
+            self.assertEqual(s.execute_write(rebuild),4)
+            candidate = normalize_candidate_mapping(dict(
+                sensor_id='EEA:'+review_point,station_id='SYNTHETIC-STATION',
+                district_id='synthetic:A',longitude=24.1,latitude=56.95,
+                evidence_year=2021,boundary_distance_m=180,
+                evidence_source='SYNTHETIC test evidence',limitations='SYNTHETIC provisional location'))
+            self.assertEqual(s.execute_write(candidate_locations,[candidate]),1)
+            snapshot = counts()
+            created = s.run('MATCH ()-[r:CANDIDATE_LOCATED_IN]->() RETURN r.created_at AS t').single()['t']
+            self.assertEqual(s.execute_write(candidate_locations,[candidate]),1)
+            self.assertEqual(counts(),snapshot)
+            self.assertEqual(s.run('MATCH ()-[r:CANDIDATE_LOCATED_IN]->() RETURN r.created_at AS t').single()['t'],created)
+            review = s.run((ROOT/'cypher/location_review.cypher').read_text(),sensor='EEA:'+review_point).data()
+            self.assertEqual(len(review),1)
+            self.assertEqual(review[0]['status'],'provisional')
+            self.assertFalse(review[0]['eligible_for_analysis'])
+            self.assertEqual(s.execute_write(rebuild),4)
+            self.assertEqual(s.run('MATCH (:Sensor {id:$id})-[:LOCATED_IN]->() RETURN count(*) AS n',id='EEA:'+review_point).single()['n'],0)
+            self.assertEqual(s.run('MATCH (:Sensor {id:$id})-[:HAS_EPISODE]->(:Episode)-[:IN_DISTRICT]->() RETURN count(*) AS n',id='EEA:'+review_point).single()['n'],0)
+            # A known observation alone cannot justify a station association.
+            with self.assertRaises(ValueError):
+                s.execute_write(candidate_locations,[dict(candidate,sensor_id='EEA:SYNTHETIC/A')])
+            self.assertEqual(s.run('MATCH ()-[r:CANDIDATE_LOCATED_IN]->() RETURN count(r) AS n').single()['n'],1)

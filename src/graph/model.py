@@ -137,3 +137,35 @@ def neighbour_pairs(rows):
             raise ValueError('shared border must be positive metres')
         result.append(dict(a=a, b=b, shared_border_m=length))
     return result
+
+
+CANDIDATE_FIELDS = (
+    'sensor_id', 'station_id', 'district_id', 'longitude', 'latitude',
+    'evidence_year', 'boundary_distance_m', 'evidence_source', 'limitations',
+)
+
+
+def normalize_candidate_mapping(row):
+    """Review-only evidence: never equivalent to a verified LOCATED_IN mapping."""
+    result = {}
+    for field in CANDIDATE_FIELDS:
+        value = row.get(field)
+        if value is None or not str(value).strip():
+            raise ValueError('missing candidate field: ' + field)
+        result[field] = str(value).strip()
+    for field in ('longitude', 'latitude', 'boundary_distance_m'):
+        result[field] = float(result[field])
+        if not math.isfinite(result[field]):
+            raise ValueError('candidate coordinate/distance must be finite')
+    if not (-180 <= result['longitude'] <= 180 and -90 <= result['latitude'] <= 90):
+        raise ValueError('candidate coordinate out of range')
+    if result['boundary_distance_m'] < 0:
+        raise ValueError('negative boundary distance')
+    result['evidence_year'] = int(result['evidence_year'])
+    if not 1900 <= result['evidence_year'] <= 9999:
+        raise ValueError('invalid evidence year')
+    result['id'] = digest(['candidate-location-v1', result])
+    result['status'] = 'provisional'
+    result['eligible_for_analysis'] = False
+    result['coordinate_interpretation'] = 'WGS84 assumed for historical DMS; not confirmed'
+    return result

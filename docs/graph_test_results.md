@@ -129,3 +129,26 @@ whitespace checks pass. No real LOCATED_IN links were created: station coordinat
 are absent, the hourly sampling point lacks an exact metadata station association,
 and both official EEA station-coordinate endpoints timed out. No historical station
 coordinate or suffix-based inference was substituted. See geography_setup.md.
+
+## Provisional location display follow-up
+
+Added a dedicated candidate-locations importer and review query. The one checked-in
+candidate links the known daily sampling point to Centrs using historical station
+evidence; it is stored only as CANDIDATE_LOCATED_IN with status=provisional and
+eligible_for_analysis=false. The hourly point is not assigned. Verified mapping CSVs
+remain empty. The candidate CSV's distinct evidence_source contract prevents it from
+being accidentally accepted by geography --mappings.
+
+14 offline tests passed (including three candidate tests). The expanded real Desktop
+integration test passed in a separate temporary database, verifying candidate replay
+preserves counts and creation time, unknown station associations are rejected, and
+candidate-only sensors do not give their hourly episodes IN_DISTRICT relationships
+after rebuild. Compilation and whitespace checks passed.
+
+Imported the single provisional daily link twice in the project database: exactly one
+candidate relationship exists. The existing 139 real hourly episodes are unchanged;
+no real LOCATED_IN relationship was added. The review query returns six neighbour
+paths. Neo4j Desktop's Query view was run and visually verified: 8 nodes (1 Sensor,
+7 Districts), 7 relationships (1 CANDIDATE_LOCATED_IN, 6 NEIGHBOUR_OF). The graph is
+left open in an expanded result frame for review. This is a graph visualization of
+provisional evidence, not confirmation of a real hourly district episode assignment.

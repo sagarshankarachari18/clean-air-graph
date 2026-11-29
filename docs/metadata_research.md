@@ -93,3 +93,11 @@ resolve the missing identity link.
 
 These sources offer useful supplementation and further collection routes. They do
 not currently justify assigning the existing hourly EEA sensor to a real district.
+
+### Subsequent review-only graph display
+
+At the user's request, the known daily station's Centrs candidate is now visible in
+Neo4j through CANDIDATE_LOCATED_IN, explicitly provisional and analytically ineligible.
+This does not promote the candidate to a verified LOCATED_IN mapping. The hourly
+sampling point remains unassigned. See geography_setup.md for the dedicated import
+command, distinct candidate CSV contract, graph query and source limitations.

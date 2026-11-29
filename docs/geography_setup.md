@@ -114,3 +114,54 @@ the two existing series. The official 2021 report provides historical LV0RKR9 co
 evidence and a Centrs candidate, retained for review rather than imported. See
 [metadata research](metadata_research.md) for sources, snapshots, failures and the
 remaining exact identity, coordinate-datum and location-history checks.
+
+## Display provisional historical evidence in Neo4j
+
+A review-only mapping is now available for the daily `_100` sampling point, whose
+station association STA-LV0RKR9 is known exactly from metadata. The official 2021
+station coordinates produce a Centrs candidate using the static 2026 polygons.
+Coordinate-datum interpretation and full-period location validity remain unconfirmed.
+The hourly `_101` point is not assigned, because its station association is unknown.
+
+This evidence is stored using **CANDIDATE_LOCATED_IN**, with `status='provisional'`
+and `eligible_for_analysis=false`. It does not create LOCATED_IN or IN_DISTRICT edges,
+change observations, or affect episode calculations. Candidate longitude/latitude,
+evidence year, source and limitations are properties of the review relationship,
+not authoritative Sensor coordinates. Candidate evidence never becomes verified
+merely by importing it. No location-validity interval is inferred from the report year.
+
+```sh
+set -a
+source .env
+set +a
+python -m src.graph candidate-locations --file data/processed/geography/candidate_mappings.csv
+python -m src.graph query cypher/location_review.cypher --params '{"sensor":"EEA:LV/SPO-LV0RKR9_06001_100"}'
+```
+
+In Desktop Query, run this to display the provisional link and neighbouring districts:
+
+```cypher
+MATCH p=(s:Sensor {id:'EEA:LV/SPO-LV0RKR9_06001_100'})
+        -[:CANDIDATE_LOCATED_IN]->(d:District)
+OPTIONAL MATCH neighbours=(d)-[:NEIGHBOUR_OF]-(n:District)
+RETURN p, neighbours;
+```
+
+Click the CANDIDATE_LOCATED_IN relationship to inspect its limitations. The daily
+sensor has no hourly-derived Episode nodes; the 139 real hourly episodes remain
+sensor-level and unmapped. The synthetic district demo still works independently.
+
+Candidate CSV contract: sensor_id,station_id,district_id,longitude,latitude,
+evidence_year,boundary_distance_m,evidence_source,limitations. All fields are required;
+coordinates/distances must be finite, and the stored Sensor.station_id must match
+exactly. Input cannot set `eligible_for_analysis=true` or change the provisional
+status. IDs hash normalized evidence; replay preserves graph counts and creation
+time. Changes to evidence create a distinct review relationship, retaining provenance.
+The importer accepts curated review evidence rather than performing its own GIS
+calculation; the checked-in candidate derives from station_candidates.csv and the
+reported spatial calculation. Neither candidate CSV belongs in the verified
+`geography --mappings` flow. Use the dedicated command above.
+
+The candidate input uses `evidence_source` instead of the verified contract's
+`provenance` header, so passing it to `geography --mappings` fails validation
+before any write. Candidate review cannot accidentally promote a location.

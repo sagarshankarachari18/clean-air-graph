@@ -302,3 +302,11 @@ for the source snapshot, reproducible commands, GIS tests and exact sensor metad
 still needed. Earlier references to unavailable boundaries describe the initial
 checkout. Real sensor placement remains unresolved; the current repository also lacks
 hourly coverage from multiple districts needed for real adjacent-district overlaps.
+
+### Provisional location display
+
+To view the known daily station's historical Centrs candidate, use the dedicated
+`candidate-locations` command and `cypher/location_review.cypher`, documented in
+[the geography guide](geography_setup.md#display-provisional-historical-evidence-in-neo4j).
+These CANDIDATE_LOCATED_IN links are review evidence and remain excluded from all
+episode/district analysis. The hourly sampling point remains unassigned.
