@@ -1,0 +1,3 @@
+sensor_id,district_id,provenance
+EEA:SYNTHETIC/A,synthetic:A,SYNTHETIC test only
+EEA:SYNTHETIC/B,synthetic:B,SYNTHETIC test only

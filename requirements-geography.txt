@@ -1,0 +1,3 @@
+# Optional, for preparing official boundary and mapping CSVs.
+-r requirements-graph.txt
+geopandas>=1,<2

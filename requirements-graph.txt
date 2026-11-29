@@ -1,0 +1,4 @@
+# Separate from the teammates' UTF-16 environment export.
+neo4j>=5.26,<6
+pandas>=2.2,<4
+pyarrow>=18,<24

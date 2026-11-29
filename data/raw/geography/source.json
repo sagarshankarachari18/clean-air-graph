@@ -1,0 +1,11 @@
+{
+  "publisher": "Rigas valstspilsetas pasvaldiba",
+  "dataset": "Rigas apkaimes",
+  "dataset_url": "https://data.gov.lv/dati/eng/dataset/rigas_apkaimes",
+  "download_url": "https://data.gov.lv/dati/dataset/ddc24ef1-4db4-46ce-a035-258b6ed69d91/resource/7c652b48-c5ca-44a9-8dd2-32e869253f29/download/apkaimes.gpkg",
+  "retrieved_date": "2026-11-29",
+  "license": "CC-BY-4.0",
+  "sha256": "c6db198afb6ae127b08b98d24995f06f6d27acb9bd7172a60f59d696d1b99ab5",
+  "crs": "EPSG:10306",
+  "note": "Neighbourhoods, not administrative districts. Static 2026 geometry; historical boundary changes are not modeled."
+}

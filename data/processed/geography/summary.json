@@ -1,0 +1,10 @@
+{
+  "crs": "EPSG:10306",
+  "boundary_sha256": "c6db198afb6ae127b08b98d24995f06f6d27acb9bd7172a60f59d696d1b99ab5",
+  "districts": 58,
+  "neighbour_pairs": 109,
+  "corner_contacts_excluded": 8,
+  "verified_mappings": 0,
+  "unresolved_sensors": 2,
+  "review_margin_m": 100
+}

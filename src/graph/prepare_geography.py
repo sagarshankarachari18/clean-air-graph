@@ -1,0 +1,136 @@
+"""Prepare graph CSVs from official Riga polygons and optional verified station coordinates.
+
+python -m src.graph.prepare_geography --boundaries data/raw/geography/apkaimes.gpkg
+Coordinates contract: station_id,longitude,latitude,provenance (WGS84 degrees).
+Sampling-point associations must match the metadata exactly; suffixes are never inferred.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+from urllib.parse import urlparse
+
+
+def read_csv(path):
+    with open(path, encoding='utf-8-sig', newline='') as f:
+        return list(csv.DictReader(f))
+
+
+def district_id(link):
+    uri = urlparse(link)
+    slug = uri.path.strip('/')
+    if uri.hostname != 'apkaimes.lv' or not slug or '/' in slug:
+        raise ValueError('district requires an official apkaimes.lv neighbourhood link')
+    return 'GEO_RIGA:' + slug
+
+
+def prepare(boundaries, points, metadata, coordinates, provenance, review_margin_m=100):
+    from pyproj import Transformer
+    from shapely.geometry import Point
+    if not boundaries.crs or not boundaries.crs.is_projected:
+        raise ValueError('boundaries must declare a projected CRS in metres')
+    if any(axis.unit_name != 'metre' for axis in boundaries.crs.axis_info):
+        raise ValueError('projected CRS must use metres')
+    if not math.isfinite(review_margin_m) or review_margin_m < 0:
+        raise ValueError('invalid boundary review margin')
+    records = []
+    for _, row in boundaries.iterrows():
+        geom = row.geometry
+        if geom is None or geom.is_empty or not geom.is_valid or geom.geom_type not in ('Polygon','MultiPolygon'):
+            raise ValueError('invalid or non-polygon boundary')
+        records.append(dict(id=district_id(row['saite']),name=row['apkaime'],geometry=geom))
+    records.sort(key=lambda row: row['id'])
+    if len({r['id'] for r in records}) != len(records):
+        raise ValueError('duplicate official district link')
+    districts = [dict(id=r['id'],name=r['name'],provenance=provenance) for r in records]
+    edges, corners = [], 0
+    for i, a in enumerate(records):
+        for b in records[i+1:]:
+            length = a['geometry'].boundary.intersection(b['geometry'].boundary).length
+            if length > 0:
+                edges.append(dict(district_a=a['id'],district_b=b['id'],shared_border_m=length))
+            elif a['geometry'].touches(b['geometry']):
+                corners += 1
+    station_by_point = {}
+    for m in metadata:
+        point = 'LV/' + m['SamplingPoint'].removeprefix('LV/')
+        station = m['AirQualityStation']
+        if point in station_by_point and station_by_point[point] != station:
+            raise ValueError('ambiguous metadata station association')
+        station_by_point[point] = station
+    station_coords = {}
+    for c in coordinates:
+        station = c['station_id']
+        if not station or station in station_coords or not c['provenance'].strip():
+            raise ValueError('duplicate station or missing coordinate provenance')
+        lon, lat = float(c['longitude']), float(c['latitude'])
+        if not math.isfinite(lon) or not math.isfinite(lat) or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+            raise ValueError('invalid WGS84 coordinate')
+        station_coords[station] = c
+    mappings, unresolved, review = [], [], []
+    transform = Transformer.from_crs("EPSG:4326", boundaries.crs, always_xy=True)
+    for point in sorted(set(points)):
+        sensor = 'EEA:' + point
+        station = station_by_point.get(point)
+        c = station_coords.get(station)
+        if not station or not c:
+            unresolved.append(dict(sensor_id=sensor,reason='no exact metadata station association' if not station else 'no verified coordinates for '+station))
+            continue
+        position = Point(*transform.transform(float(c['longitude']), float(c['latitude']), errcheck=True))
+        matches = [r for r in records if r['geometry'].contains(position)]
+        if len(matches) != 1:
+            unresolved.append(dict(sensor_id=sensor,reason='outside polygons or on/inside ambiguous boundary'))
+            continue
+        district = matches[0]
+        distance = district['geometry'].boundary.distance(position)
+        review.append(dict(sensor_id=sensor,station_id=station,district_id=district['id'],boundary_distance_m=distance))
+        if distance <= review_margin_m:
+            unresolved.append(dict(sensor_id=sensor,reason='within boundary review margin; manual verification required'))
+            continue
+        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; exact metadata station={station}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}'))
+    return districts, edges, mappings, unresolved, review, corners
+
+
+def write_csv(path, rows, fields):
+    with open(path,'w',encoding='utf-8',newline='') as f:
+        writer=csv.DictWriter(f,fieldnames=fields,lineterminator="\n");writer.writeheader();writer.writerows(rows)
+
+
+def main():
+    import geopandas as gpd
+    import pandas as pd
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--boundaries',required=True)
+    parser.add_argument('--metadata',default='data/processed/latvia_pm25_metadata.csv')
+    parser.add_argument('--coordinates')
+    parser.add_argument('--observations',nargs='+')
+    parser.add_argument('--output',default='data/processed/geography')
+    parser.add_argument('--review-margin-m',type=float,default=100)
+    args=parser.parse_args()
+    source=Path(args.boundaries)
+    sha=hashlib.sha256(source.read_bytes()).hexdigest()
+    provenance=f'Rigas valstspilsetas pasvaldiba; CC-BY-4.0; https://data.gov.lv/dati/eng/dataset/rigas_apkaimes; boundary_sha256={sha}'
+    frames=gpd.read_file(source)
+    paths=args.observations or sorted(Path('data/raw/eea/riga_pm25').glob('*.parquet'))
+    points=set()
+    for path in paths:
+        points.update(pd.read_parquet(path,columns=['Samplingpoint'])['Samplingpoint'].unique())
+    result=prepare(frames,points,read_csv(args.metadata),read_csv(args.coordinates) if args.coordinates else [],provenance,args.review_margin_m)
+    districts,edges,mappings,unresolved,review,corners=result
+    out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
+    for name,rows,fields in [
+        ('districts',districts,['id','name','provenance']),
+        ('neighbours',edges,['district_a','district_b','shared_border_m']),
+        ('mappings',mappings,['sensor_id','district_id','provenance']),
+        ('unresolved',unresolved,['sensor_id','reason']),
+        ('mapping_review',review,['sensor_id','station_id','district_id','boundary_distance_m'])]:
+        write_csv(out/(name+'.csv'),rows,fields)
+    summary=dict(crs=str(frames.crs),boundary_sha256=sha,districts=len(districts),neighbour_pairs=len(edges),corner_contacts_excluded=corners,verified_mappings=len(mappings),unresolved_sensors=len(unresolved),review_margin_m=args.review_margin_m)
+    (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    print(json.dumps(summary,indent=2))
+
+
+if __name__=='__main__':
+    main()
