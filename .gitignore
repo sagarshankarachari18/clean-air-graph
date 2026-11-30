@@ -10,3 +10,5 @@ Thumbs.db
 .env.*
 !.env.example
 .pytest_cache/
+
+data/raw/sensor_community/
