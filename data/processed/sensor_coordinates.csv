@@ -1,0 +1,9 @@
+sensor_id,longitude,latitude,location_accuracy,exact_location,altitude_m,location_id,provenance
+19119,24.136,56.972,approximate_exact_location_flag_0,0,8.0,79742,Sensor.Community sensor API /airrohr/v1/sensor/19119/; retrieved 2026-11-30
+24607,24.10282105207,56.90505694736,exact_location_flag_1,1,15.7,12757,Sensor.Community sensor API /airrohr/v1/sensor/24607/; retrieved 2026-11-30
+27269,24.24761757707,56.94651202849,exact_location_flag_1,1,9.0,68733,Sensor.Community sensor API /airrohr/v1/sensor/27269/; retrieved 2026-11-30
+40152,23.912,56.992,approximate_exact_location_flag_0,0,12.1,26371,Sensor.Community sensor API /airrohr/v1/sensor/40152/; retrieved 2026-11-30
+57947,24.292,56.992,approximate_exact_location_flag_0,0,8.9,43754,Sensor.Community sensor API /airrohr/v1/sensor/57947/; retrieved 2026-11-30
+59265,24.17356163263,56.96523408688,exact_location_flag_1,1,11.1,45038,Sensor.Community sensor API /airrohr/v1/sensor/59265/; retrieved 2026-11-30
+96368,24.114,56.878,approximate_exact_location_flag_0,0,16.1,88768,Sensor.Community sensor API /airrohr/v1/sensor/96368/; retrieved 2026-11-30
+98755,24.078,57.028,approximate_exact_location_flag_0,0,2.3,92059,Sensor.Community sensor API /airrohr/v1/sensor/98755/; retrieved 2026-11-30
