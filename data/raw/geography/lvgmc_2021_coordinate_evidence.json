@@ -1,0 +1,18 @@
+{
+  "source_url": "https://videscentrs.lvgmc.lv/files/Gaiss/Gaisa_kvalitate/Novertejums%20par%20sals_smilts%20un%20dabisko%20avotu%20radito%20ietekmi%20uz%20dalinu%20PM10%20konc%20Riga_2021.pdf",
+  "report_year": 2021,
+  "publication_year": 2022,
+  "table": "1.2",
+  "printed_page": 4,
+  "pdf_sha256": "f35ccdaa1c204d85813761b87fbc0c3dcb2bd483153fbc49c60d4b4d4d05fa71",
+  "station_eoi": "LV0RKR9",
+  "latitude_dms": "56 57 17 N",
+  "longitude_dms": "24 06 17 E",
+  "status": "historical coordinate evidence only; no automatic graph link",
+  "spatial_calculation_assumption": "DMS interpreted as WGS84 for candidate inspection only; transformed to boundary EPSG:10306",
+  "unresolved": [
+    "Report does not confirm _101 sampling-point association.",
+    "Coordinate datum not explicit in this table.",
+    "2021 report alone does not establish unchanged location for the entire dataset period."
+  ]
+}

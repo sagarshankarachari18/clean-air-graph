@@ -1,0 +1,430 @@
+[
+  {
+    "pk": 27406,
+    "localid": "SPO-LV0RBR6_00005_100"
+  },
+  {
+    "pk": 27500,
+    "localid": "SPO-LV0RBR6_05610_100"
+  },
+  {
+    "pk": 27579,
+    "localid": "SPO-LV0RBR6_05617_100"
+  },
+  {
+    "pk": 27383,
+    "localid": "SPO-LV0RIM1_00001_500"
+  },
+  {
+    "pk": 74476,
+    "localid": "SPO-LV0RKR9_00005_101"
+  },
+  {
+    "pk": 27399,
+    "localid": "SPO-LV0RKR9_05018_100"
+  },
+  {
+    "pk": 27592,
+    "localid": "SPO-LV00RM4_00007_100"
+  },
+  {
+    "pk": 27525,
+    "localid": "SPO-LV0RMN8_00005_100"
+  },
+  {
+    "pk": 27396,
+    "localid": "SPO-LV00RP5_00001_100"
+  },
+  {
+    "pk": 74484,
+    "localid": "SPO-LVRVL10_00005_100"
+  },
+  {
+    "pk": 78015,
+    "localid": "SPO-LVRVL10_05014_100"
+  },
+  {
+    "pk": 78019,
+    "localid": "SPO-LVRVL10_05419_100"
+  },
+  {
+    "pk": 27460,
+    "localid": "SPO-LV000J1_00001_100"
+  },
+  {
+    "pk": 27510,
+    "localid": "SPO-LV000J1_00007_100"
+  },
+  {
+    "pk": 27565,
+    "localid": "SPO-LV000J1_00008_100"
+  },
+  {
+    "pk": 27468,
+    "localid": "SPO-LV0RBR6_00012_100"
+  },
+  {
+    "pk": 27551,
+    "localid": "SPO-LV0RBR6_00014_100"
+  },
+  {
+    "pk": 27582,
+    "localid": "SPO-LV0RBR6_00015_100"
+  },
+  {
+    "pk": 27529,
+    "localid": "SPO-LV0RBR6_00018_100"
+  },
+  {
+    "pk": 63281,
+    "localid": "SPO-LV0RBR6_00020_100"
+  },
+  {
+    "pk": 27466,
+    "localid": "SPO-LV0RBR6_05012_100"
+  },
+  {
+    "pk": 27453,
+    "localid": "SPO-LV0RBR6_05014_100"
+  },
+  {
+    "pk": 27379,
+    "localid": "SPO-LV0RBR6_05015_100"
+  },
+  {
+    "pk": 27545,
+    "localid": "SPO-LV0RBR6_05018_100"
+  },
+  {
+    "pk": 27555,
+    "localid": "SPO-LV0RBR6_05029_100"
+  },
+  {
+    "pk": 27408,
+    "localid": "SPO-LV0RBR6_05419_100"
+  },
+  {
+    "pk": 27423,
+    "localid": "SPO-LV0RBR6_05626_100"
+  },
+  {
+    "pk": 27411,
+    "localid": "SPO-LV0RBR6_05655_100"
+  },
+  {
+    "pk": 27546,
+    "localid": "SPO-LV0RBR6_06001_100"
+  },
+  {
+    "pk": 27526,
+    "localid": "SPO-LV00RC3_00001_100"
+  },
+  {
+    "pk": 27585,
+    "localid": "SPO-LV00RC3_00005_100"
+  },
+  {
+    "pk": 27580,
+    "localid": "SPO-LV00RC3_00007_100"
+  },
+  {
+    "pk": 27548,
+    "localid": "SPO-LV00RC3_00008_100"
+  },
+  {
+    "pk": 27397,
+    "localid": "SPO-LV00RC3_00012_100"
+  },
+  {
+    "pk": 27416,
+    "localid": "SPO-LV0RIM1_00007_500"
+  },
+  {
+    "pk": 27575,
+    "localid": "SPO-LV0RIM1_00008_500"
+  },
+  {
+    "pk": 27398,
+    "localid": "SPO-LV0RKE2_00001_500"
+  },
+  {
+    "pk": 27530,
+    "localid": "SPO-LV0RKE2_00007_500"
+  },
+  {
+    "pk": 27455,
+    "localid": "SPO-LV0RKE2_00008_500"
+  },
+  {
+    "pk": 27395,
+    "localid": "SPO-LV0RKE2_00020_100"
+  },
+  {
+    "pk": 27448,
+    "localid": "SPO-LV0RKE2_00021_100"
+  },
+  {
+    "pk": 27567,
+    "localid": "SPO-LV0RKE2_04013_100"
+  },
+  {
+    "pk": 74475,
+    "localid": "SPO-LV0RKR9_00001_100"
+  },
+  {
+    "pk": 27471,
+    "localid": "SPO-LV0RKR9_00005_100"
+  },
+  {
+    "pk": 74477,
+    "localid": "SPO-LV0RKR9_00007_100"
+  },
+  {
+    "pk": 74478,
+    "localid": "SPO-LV0RKR9_00008_100"
+  },
+  {
+    "pk": 74479,
+    "localid": "SPO-LV0RKR9_00009_100"
+  },
+  {
+    "pk": 74480,
+    "localid": "SPO-LV0RKR9_00020_100"
+  },
+  {
+    "pk": 74481,
+    "localid": "SPO-LV0RKR9_00021_100"
+  },
+  {
+    "pk": 74482,
+    "localid": "SPO-LV0RKR9_00038_100"
+  },
+  {
+    "pk": 78007,
+    "localid": "SPO-LV0RKR9_00431_100"
+  },
+  {
+    "pk": 78008,
+    "localid": "SPO-LV0RKR9_00464_100"
+  },
+  {
+    "pk": 78009,
+    "localid": "SPO-LV0RKR9_00482_100"
+  },
+  {
+    "pk": 27534,
+    "localid": "SPO-LV0RKR9_05012_100"
+  },
+  {
+    "pk": 27483,
+    "localid": "SPO-LV0RKR9_05014_100"
+  },
+  {
+    "pk": 27420,
+    "localid": "SPO-LV0RKR9_05015_100"
+  },
+  {
+    "pk": 27430,
+    "localid": "SPO-LV0RKR9_05029_100"
+  },
+  {
+    "pk": 27587,
+    "localid": "SPO-LV0RKR9_05419_100"
+  },
+  {
+    "pk": 27382,
+    "localid": "SPO-LV0RKR9_05610_100"
+  },
+  {
+    "pk": 27521,
+    "localid": "SPO-LV0RKR9_05617_100"
+  },
+  {
+    "pk": 27384,
+    "localid": "SPO-LV0RKR9_05626_100"
+  },
+  {
+    "pk": 27469,
+    "localid": "SPO-LV0RKR9_05655_100"
+  },
+  {
+    "pk": 78010,
+    "localid": "SPO-LV0RKR9_05759_100"
+  },
+  {
+    "pk": 27413,
+    "localid": "SPO-LV0RKR9_06001_100"
+  },
+  {
+    "pk": 74483,
+    "localid": "SPO-LV0RKR9_06001_101"
+  },
+  {
+    "pk": 27394,
+    "localid": "SPO-LV00RM4_00001_100"
+  },
+  {
+    "pk": 27392,
+    "localid": "SPO-LV00RM4_00005_100"
+  },
+  {
+    "pk": 27376,
+    "localid": "SPO-LV00RM4_00008_100"
+  },
+  {
+    "pk": 27554,
+    "localid": "SPO-LV00RM4_00012_100"
+  },
+  {
+    "pk": 27437,
+    "localid": "SPO-LV00RM4_00014_100"
+  },
+  {
+    "pk": 27485,
+    "localid": "SPO-LV00RM4_00015_100"
+  },
+  {
+    "pk": 27409,
+    "localid": "SPO-LV00RM4_00018_100"
+  },
+  {
+    "pk": 27373,
+    "localid": "SPO-LV00RM4_00020_100"
+  },
+  {
+    "pk": 27427,
+    "localid": "SPO-LV00RM4_05012_100"
+  },
+  {
+    "pk": 27540,
+    "localid": "SPO-LV00RM4_05014_100"
+  },
+  {
+    "pk": 27480,
+    "localid": "SPO-LV00RM4_05015_100"
+  },
+  {
+    "pk": 27419,
+    "localid": "SPO-LV00RM4_05018_100"
+  },
+  {
+    "pk": 27459,
+    "localid": "SPO-LV00RM4_06001_100"
+  },
+  {
+    "pk": 27543,
+    "localid": "SPO-LV00RP5_00007_100"
+  },
+  {
+    "pk": 27405,
+    "localid": "SPO-LV00RP5_00008_100"
+  },
+  {
+    "pk": 27578,
+    "localid": "SPO-LV0RVL7_00005_100"
+  },
+  {
+    "pk": 27456,
+    "localid": "SPO-LV0RVL7_00007_100"
+  },
+  {
+    "pk": 27432,
+    "localid": "SPO-LV0RVL7_00008_100"
+  },
+  {
+    "pk": 27390,
+    "localid": "SPO-LV0RVL7_00009_100"
+  },
+  {
+    "pk": 27389,
+    "localid": "SPO-LV0RVL7_00010_100"
+  },
+  {
+    "pk": 27473,
+    "localid": "SPO-LV0RVL7_00020_100"
+  },
+  {
+    "pk": 27576,
+    "localid": "SPO-LV0RVL7_00021_100"
+  },
+  {
+    "pk": 27495,
+    "localid": "SPO-LV0RVL7_00038_100"
+  },
+  {
+    "pk": 74485,
+    "localid": "SPO-LVRVL10_00007_100"
+  },
+  {
+    "pk": 74486,
+    "localid": "SPO-LVRVL10_00008_100"
+  },
+  {
+    "pk": 74487,
+    "localid": "SPO-LVRVL10_00009_100"
+  },
+  {
+    "pk": 74488,
+    "localid": "SPO-LVRVL10_00010_100"
+  },
+  {
+    "pk": 74489,
+    "localid": "SPO-LVRVL10_00020_100"
+  },
+  {
+    "pk": 74490,
+    "localid": "SPO-LVRVL10_00021_100"
+  },
+  {
+    "pk": 74491,
+    "localid": "SPO-LVRVL10_00038_100"
+  },
+  {
+    "pk": 78011,
+    "localid": "SPO-LVRVL10_00431_100"
+  },
+  {
+    "pk": 78012,
+    "localid": "SPO-LVRVL10_00464_100"
+  },
+  {
+    "pk": 78013,
+    "localid": "SPO-LVRVL10_00482_100"
+  },
+  {
+    "pk": 78014,
+    "localid": "SPO-LVRVL10_05012_100"
+  },
+  {
+    "pk": 78016,
+    "localid": "SPO-LVRVL10_05015_100"
+  },
+  {
+    "pk": 78017,
+    "localid": "SPO-LVRVL10_05018_100"
+  },
+  {
+    "pk": 78018,
+    "localid": "SPO-LVRVL10_05029_100"
+  },
+  {
+    "pk": 78020,
+    "localid": "SPO-LVRVL10_05610_100"
+  },
+  {
+    "pk": 78021,
+    "localid": "SPO-LVRVL10_05617_100"
+  },
+  {
+    "pk": 78022,
+    "localid": "SPO-LVRVL10_05626_100"
+  },
+  {
+    "pk": 78023,
+    "localid": "SPO-LVRVL10_05655_100"
+  },
+  {
+    "pk": 78024,
+    "localid": "SPO-LVRVL10_05759_100"
+  }
+]

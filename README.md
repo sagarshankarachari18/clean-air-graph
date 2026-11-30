@@ -108,3 +108,9 @@ The final evaluation will consider data quality, correctness of the graph model,
 ---
 
 *Project status: Under development.*
+
+### Neo4j contribution
+
+See [Neo4j setup and handoff](docs/neo4j_setup.md) for Docker, ingestion,
+revision policy, synthetic demo, Cypher queries and tests. Existing scripts 01–10
+remain the data-collection and inspection pipeline.

@@ -1,0 +1,85 @@
+{
+  "retrieved_date": "2026-11-29",
+  "queries": [
+    {
+      "url": "https://eeadmz1-downloads-api-appservice.azurewebsites.net/List",
+      "method": "POST",
+      "body": {
+        "countries": [
+          "LV"
+        ],
+        "cities": [
+          "Riga"
+        ],
+        "pollutants": [
+          "PM2.5"
+        ],
+        "dataset": 2
+      },
+      "response_file": "eea_List.json",
+      "saved_response_sha256": "a9c605e9d957014f34e31c328a5ae5017a66ecea176c0697021fc5b506f95c54"
+    },
+    {
+      "url": "https://eeadmz1-downloads-api-appservice.azurewebsites.net/City/GetCountryCitySpos",
+      "method": "POST",
+      "body": {
+        "countries": [
+          "LV"
+        ],
+        "cities": [
+          "Riga"
+        ],
+        "pollutants": [
+          "PM2.5"
+        ],
+        "dataset": 2
+      },
+      "response_file": "eea_GetCountryCitySpos.json",
+      "saved_response_sha256": "34441f6f61d4f7c623c5123122255c55c797d3ceb17618fe9bb5283765dff159"
+    },
+    {
+      "url": "https://eeadmz1-downloads-api-appservice.azurewebsites.net/ParquetFile/urls",
+      "method": "POST",
+      "body": {
+        "countries": [
+          "LV"
+        ],
+        "cities": [
+          "Riga"
+        ],
+        "pollutants": [
+          "PM2.5"
+        ],
+        "dataset": 2
+      },
+      "response_file": "eea_riga_pm25_urls_20261129.csv",
+      "saved_response_sha256": "fddf242e2e77ac33b96b2e4372e71b26f3b096b446ffb8938a5a62504102ee17"
+    },
+    {
+      "url": "https://ereporting.blob.core.windows.net/downloadservice/metadata.csv",
+      "method": "GET",
+      "response_file": "eea_current_station_metadata.tsv",
+      "note": "Filtered subset; SHA-256 of the full original response is recorded above."
+    }
+  ],
+  "legacy_metadata_full_response_sha256": "86ae1230be7eab6be56b5fd562735c431bdfb58266ee70441f12da1ce13dcf15",
+  "legacy_metadata_full_response_rows": 44523,
+  "legacy_metadata_subset_filter": "lines containing LV0RKR9, with original header",
+  "conclusions": [
+    "Both exact sampling points are registered in the API inventory.",
+    "Verified historical Riga PM2.5 download returns exactly the two repository series.",
+    "The inventory endpoints do not supply coordinates or exact station associations and may include other pollutants.",
+    "Fresh legacy metadata still omits _101 and has missing coordinates for _100.",
+    "No real sensor mapping is established by these responses."
+  ],
+  "failed_sources": [
+    {
+      "url": "https://discodata.eea.europa.eu/sql",
+      "result": "HTTP 403 from application gateway for documented public SQL requests"
+    },
+    {
+      "url": "https://discomap.eea.europa.eu/App/AQViewer/index.html?fqn=Airquality_Dissem.b2g.measurements",
+      "result": "HTTP 403"
+    }
+  ]
+}
