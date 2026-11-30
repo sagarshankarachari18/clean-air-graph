@@ -2,17 +2,17 @@
 
 ## 1. Introduction
 
-This section describes how we turned the prepared air-quality data and Riga's
-neighbourhood boundaries into a Neo4j graph, how pollution episodes are calculated, and
-how sensors are placed in districts. It builds on the data collection and cleaning
-described in [the data quality audit](data_quality_audit.md), and its results are used by
-the replay, dashboard and evaluation work described in [the testing plan](testing_plan.md).
+This section explains how we converted the air quality data and neighbourhood
+boundaries of Riga into a Neo4j graph, how air pollution episodes are identified, and
+the placement of sensors in the districts. The section extends the work of data
+collection and cleaning outlined in [data quality audit](data_quality_audit.md) and is an
+input for the work of replay, dashboard and evaluation mentioned in
+[the testing plan](testing_plan.md).
 
-Our aim was a graph that can answer the project's research question: *how can a
-spatiotemporal graph database support the identification and analysis of air-pollution
-episodes across geographically connected neighbourhoods?* That requires three things in
-one model: measurements over time, the districts where sensors are located, and which
-districts border each other.
+We wanted to build a graph that would answer our research question, "How can spatiotemporal
+graph database be utilized for the detection and analysis of air pollution episodes in
+geographically connected neighborhoods?" This graph should have the following components:
+measurements through time, sensor location in districts and bordering districts.
 
 ## 2. Graph data model
 
