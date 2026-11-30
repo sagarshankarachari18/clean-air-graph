@@ -1,0 +1,1072 @@
+[
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "3.63",
+        "id": 73903872393
+      },
+      {
+        "value_type": "P2",
+        "value": "0.40",
+        "id": 73903872394
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:31:37",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543408875
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "-2.60",
+        "id": 73903870374
+      },
+      {
+        "value_type": "humidity",
+        "value": "99.90",
+        "id": 73903870375
+      }
+    ],
+    "sensor": {
+      "pin": "7",
+      "sensor_type": {
+        "name": "DHT22",
+        "manufacturer": "various",
+        "id": 9
+      },
+      "id": 40153
+    },
+    "timestamp": "2026-11-30 16:31:30",
+    "location": {
+      "longitude": "23.912",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "12.1",
+      "id": 26371
+    },
+    "id": 31543408098
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "17.02",
+        "id": 73903870246
+      },
+      {
+        "value_type": "P2",
+        "value": "5.80",
+        "id": 73903870247
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 40152
+    },
+    "timestamp": "2026-11-30 16:31:29",
+    "location": {
+      "longitude": "23.912",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "12.1",
+      "id": 26371
+    },
+    "id": 31543408044
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "3.88",
+        "id": 73903869733
+      },
+      {
+        "value_type": "P2",
+        "value": "3.05",
+        "id": 73903869736
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 98755
+    },
+    "timestamp": "2026-11-30 16:31:28",
+    "location": {
+      "longitude": "24.078",
+      "latitude": "57.028",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "2.3",
+      "id": 92059
+    },
+    "id": 31543407840
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "22.27",
+        "id": 73903868776
+      },
+      {
+        "value_type": "P2",
+        "value": "7.43",
+        "id": 73903868777
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 19119
+    },
+    "timestamp": "2026-11-30 16:31:25",
+    "location": {
+      "longitude": "24.136",
+      "latitude": "56.972",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.0",
+      "id": 79742
+    },
+    "id": 31543407478
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "4.50",
+        "id": 73903861193
+      },
+      {
+        "value_type": "P2",
+        "value": "0.90",
+        "id": 73903861194
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:31:00",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543404452
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "0.66",
+        "id": 73903858615
+      },
+      {
+        "value_type": "pressure",
+        "value": "90551.31",
+        "id": 73903858616
+      },
+      {
+        "value_type": "humidity",
+        "value": "69.81",
+        "id": 73903858617
+      },
+      {
+        "value_type": "pressure_at_sealevel",
+        "value": 90733.33
+      }
+    ],
+    "sensor": {
+      "pin": "11",
+      "sensor_type": {
+        "name": "BME280",
+        "manufacturer": "Bosch",
+        "id": 17
+      },
+      "id": 96369
+    },
+    "timestamp": "2026-11-30 16:30:52",
+    "location": {
+      "longitude": "24.114",
+      "latitude": "56.878",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "16.1",
+      "id": 88768
+    },
+    "id": 31543403459
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "12.27",
+        "id": 73903858561
+      },
+      {
+        "value_type": "P2",
+        "value": "5.57",
+        "id": 73903858562
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 96368
+    },
+    "timestamp": "2026-11-30 16:30:52",
+    "location": {
+      "longitude": "24.114",
+      "latitude": "56.878",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "16.1",
+      "id": 88768
+    },
+    "id": 31543403435
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "5.40",
+        "id": 73903844193
+      },
+      {
+        "value_type": "P2",
+        "value": "0.90",
+        "id": 73903844194
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:30:08",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543397752
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "14.87",
+        "id": 73903840215
+      },
+      {
+        "value_type": "pressure",
+        "value": "103242.28",
+        "id": 73903840216
+      },
+      {
+        "value_type": "humidity",
+        "value": "24.62",
+        "id": 73903840217
+      },
+      {
+        "value_type": "pressure_at_sealevel",
+        "value": 103351.3
+      }
+    ],
+    "sensor": {
+      "pin": "11",
+      "sensor_type": {
+        "name": "BME280",
+        "manufacturer": "Bosch",
+        "id": 17
+      },
+      "id": 57948
+    },
+    "timestamp": "2026-11-30 16:29:57",
+    "location": {
+      "longitude": "24.292",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.9",
+      "id": 43754
+    },
+    "id": 31543396213
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "20.85",
+        "id": 73903840164
+      },
+      {
+        "value_type": "P2",
+        "value": "7.40",
+        "id": 73903840166
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 57947
+    },
+    "timestamp": "2026-11-30 16:29:57",
+    "location": {
+      "longitude": "24.292",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.9",
+      "id": 43754
+    },
+    "id": 31543396194
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "noise_LAeq",
+        "value": "58.42502",
+        "id": 73903838451
+      },
+      {
+        "value_type": "noise_LA_min",
+        "value": "45.71471",
+        "id": 73903838452
+      },
+      {
+        "value_type": "noise_LA_max",
+        "value": "87.49374",
+        "id": 73903838453
+      }
+    ],
+    "sensor": {
+      "pin": "15",
+      "sensor_type": {
+        "name": "DNMS (Laerm)",
+        "manufacturer": "Luftdaten.info",
+        "id": 29
+      },
+      "id": 92583
+    },
+    "timestamp": "2026-11-30 16:29:52",
+    "location": {
+      "longitude": "24.248",
+      "latitude": "56.946",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "9.2",
+      "id": 84745
+    },
+    "id": 31543395523
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "-3.56",
+        "id": 73903837931
+      },
+      {
+        "value_type": "pressure",
+        "value": "103449.91",
+        "id": 73903837932
+      },
+      {
+        "value_type": "humidity",
+        "value": "75.89",
+        "id": 73903837933
+      },
+      {
+        "value_type": "pressure_at_sealevel",
+        "value": 103567.93
+      }
+    ],
+    "sensor": {
+      "pin": "11",
+      "sensor_type": {
+        "name": "BME280",
+        "manufacturer": "Bosch",
+        "id": 17
+      },
+      "id": 27270
+    },
+    "timestamp": "2026-11-30 16:29:50",
+    "location": {
+      "longitude": "24.24761757707",
+      "latitude": "56.94651202849",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "9.0",
+      "id": 68733
+    },
+    "id": 31543395311
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "32.42",
+        "id": 73903837882
+      },
+      {
+        "value_type": "P2",
+        "value": "12.02",
+        "id": 73903837883
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 27269
+    },
+    "timestamp": "2026-11-30 16:29:50",
+    "location": {
+      "longitude": "24.24761757707",
+      "latitude": "56.94651202849",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "9.0",
+      "id": 68733
+    },
+    "id": 31543395291
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "5.32",
+        "id": 73903832178
+      },
+      {
+        "value_type": "P2",
+        "value": "1.30",
+        "id": 73903832179
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:29:33",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543393002
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "-2.60",
+        "id": 73903823430
+      },
+      {
+        "value_type": "humidity",
+        "value": "99.90",
+        "id": 73903823431
+      }
+    ],
+    "sensor": {
+      "pin": "7",
+      "sensor_type": {
+        "name": "DHT22",
+        "manufacturer": "various",
+        "id": 9
+      },
+      "id": 40153
+    },
+    "timestamp": "2026-11-30 16:29:03",
+    "location": {
+      "longitude": "23.912",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "12.1",
+      "id": 26371
+    },
+    "id": 31543389556
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "18.02",
+        "id": 73903823323
+      },
+      {
+        "value_type": "P2",
+        "value": "5.88",
+        "id": 73903823324
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 40152
+    },
+    "timestamp": "2026-11-30 16:29:03",
+    "location": {
+      "longitude": "23.912",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "12.1",
+      "id": 26371
+    },
+    "id": 31543389512
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "3.58",
+        "id": 73903823152
+      },
+      {
+        "value_type": "P2",
+        "value": "3.00",
+        "id": 73903823153
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 98755
+    },
+    "timestamp": "2026-11-30 16:29:02",
+    "location": {
+      "longitude": "24.078",
+      "latitude": "57.028",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "2.3",
+      "id": 92059
+    },
+    "id": 31543389446
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "14.38",
+        "id": 73903818511
+      },
+      {
+        "value_type": "P2",
+        "value": "6.85",
+        "id": 73903818512
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 19119
+    },
+    "timestamp": "2026-11-30 16:28:46",
+    "location": {
+      "longitude": "24.136",
+      "latitude": "56.972",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.0",
+      "id": 79742
+    },
+    "id": 31543387623
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "5.53",
+        "id": 73903816503
+      },
+      {
+        "value_type": "P2",
+        "value": "1.20",
+        "id": 73903816504
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:28:41",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543386832
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "0.70",
+        "id": 73903811710
+      },
+      {
+        "value_type": "pressure",
+        "value": "90560.19",
+        "id": 73903811711
+      },
+      {
+        "value_type": "humidity",
+        "value": "69.47",
+        "id": 73903811712
+      },
+      {
+        "value_type": "pressure_at_sealevel",
+        "value": 90742.2
+      }
+    ],
+    "sensor": {
+      "pin": "11",
+      "sensor_type": {
+        "name": "BME280",
+        "manufacturer": "Bosch",
+        "id": 17
+      },
+      "id": 96369
+    },
+    "timestamp": "2026-11-30 16:28:26",
+    "location": {
+      "longitude": "24.114",
+      "latitude": "56.878",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "16.1",
+      "id": 88768
+    },
+    "id": 31543384954
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "8.70",
+        "id": 73903811641
+      },
+      {
+        "value_type": "P2",
+        "value": "4.03",
+        "id": 73903811647
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 96368
+    },
+    "timestamp": "2026-11-30 16:28:26",
+    "location": {
+      "longitude": "24.114",
+      "latitude": "56.878",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "16.1",
+      "id": 88768
+    },
+    "id": 31543384926
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "-2.60",
+        "id": 73903808357
+      },
+      {
+        "value_type": "humidity",
+        "value": "98.30",
+        "id": 73903808360
+      }
+    ],
+    "sensor": {
+      "pin": "7",
+      "sensor_type": {
+        "name": "DHT22",
+        "manufacturer": "various",
+        "id": 9
+      },
+      "id": 24608
+    },
+    "timestamp": "2026-11-30 16:28:16",
+    "location": {
+      "longitude": "24.10282105207",
+      "latitude": "56.90505694736",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "15.7",
+      "id": 12757
+    },
+    "id": 31543383587
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "0.50",
+        "id": 73903808230
+      },
+      {
+        "value_type": "P2",
+        "value": "0.50",
+        "id": 73903808231
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 24607
+    },
+    "timestamp": "2026-11-30 16:28:16",
+    "location": {
+      "longitude": "24.10282105207",
+      "latitude": "56.90505694736",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "15.7",
+      "id": 12757
+    },
+    "id": 31543383542
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "5.05",
+        "id": 73903800032
+      },
+      {
+        "value_type": "P2",
+        "value": "0.80",
+        "id": 73903800033
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:27:49",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543380291
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "temperature",
+        "value": "15.32",
+        "id": 73903794086
+      },
+      {
+        "value_type": "pressure",
+        "value": "103237.81",
+        "id": 73903794087
+      },
+      {
+        "value_type": "humidity",
+        "value": "24.05",
+        "id": 73903794088
+      },
+      {
+        "value_type": "pressure_at_sealevel",
+        "value": 103346.65
+      }
+    ],
+    "sensor": {
+      "pin": "11",
+      "sensor_type": {
+        "name": "BME280",
+        "manufacturer": "Bosch",
+        "id": 17
+      },
+      "id": 57948
+    },
+    "timestamp": "2026-11-30 16:27:32",
+    "location": {
+      "longitude": "24.292",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.9",
+      "id": 43754
+    },
+    "id": 31543377962
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "13.57",
+        "id": 73903794057
+      },
+      {
+        "value_type": "P2",
+        "value": "6.90",
+        "id": 73903794058
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 57947
+    },
+    "timestamp": "2026-11-30 16:27:31",
+    "location": {
+      "longitude": "24.292",
+      "latitude": "56.992",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "8.9",
+      "id": 43754
+    },
+    "id": 31543377949
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "noise_LAeq",
+        "value": "54.14114",
+        "id": 73903791090
+      },
+      {
+        "value_type": "noise_LA_min",
+        "value": "45.78289",
+        "id": 73903791091
+      },
+      {
+        "value_type": "noise_LA_max",
+        "value": "65.70691",
+        "id": 73903791092
+      }
+    ],
+    "sensor": {
+      "pin": "15",
+      "sensor_type": {
+        "name": "DNMS (Laerm)",
+        "manufacturer": "Luftdaten.info",
+        "id": 29
+      },
+      "id": 92583
+    },
+    "timestamp": "2026-11-30 16:27:22",
+    "location": {
+      "longitude": "24.248",
+      "latitude": "56.946",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 0,
+      "altitude": "9.2",
+      "id": 84745
+    },
+    "id": 31543376807
+  },
+  {
+    "sampling_rate": null,
+    "sensordatavalues": [
+      {
+        "value_type": "P1",
+        "value": "4.72",
+        "id": 73903782810
+      },
+      {
+        "value_type": "P2",
+        "value": "0.77",
+        "id": 73903782811
+      }
+    ],
+    "sensor": {
+      "pin": "1",
+      "sensor_type": {
+        "name": "SDS011",
+        "manufacturer": "Nova Fitness",
+        "id": 14
+      },
+      "id": 59265
+    },
+    "timestamp": "2026-11-30 16:26:57",
+    "location": {
+      "longitude": "24.17356163263",
+      "latitude": "56.96523408688",
+      "country": "LV",
+      "indoor": 0,
+      "exact_location": 1,
+      "altitude": "11.1",
+      "id": 45038
+    },
+    "id": 31543373545
+  }
+]
