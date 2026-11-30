@@ -4,7 +4,7 @@
   "districts": 58,
   "neighbour_pairs": 109,
   "corner_contacts_excluded": 8,
-  "verified_mappings": 0,
-  "unresolved_sensors": 2,
+  "verified_mappings": 3,
+  "unresolved_sensors": 7,
   "review_margin_m": 100
 }

@@ -3,6 +3,11 @@
 python -m src.graph.prepare_geography --boundaries data/raw/geography/apkaimes.gpkg
 Coordinates contract: station_id,longitude,latitude,provenance (WGS84 degrees).
 Sampling-point associations must match the metadata exactly; suffixes are never inferred.
+
+Sensor.Community sensors are located directly from their own coordinates
+(--sensor-community-coordinates, data/processed/sensor_coordinates.csv). Owners can hide
+the exact position; the API then rounds it to 3 decimals, up to APPROXIMATE_ERROR_M away,
+so those sensors need that much more distance from a boundary before they are assigned.
 """
 import argparse
 import csv
@@ -11,6 +16,10 @@ import json
 import math
 from pathlib import Path
 from urllib.parse import urlparse
+
+# Worst case of rounding WGS84 to 3 decimals at Riga's latitude (57 N):
+# hypot(0.0005 deg * 111.3 km, 0.0005 deg * 111.3 km * cos 57) = 64 m, rounded up.
+APPROXIMATE_ERROR_M = 65
 
 
 def read_csv(path):
@@ -26,7 +35,13 @@ def district_id(link):
     return 'GEO_RIGA:' + slug
 
 
-def prepare(boundaries, points, metadata, coordinates, provenance, review_margin_m=100):
+def check_coordinate(c):
+    lon, lat = float(c['longitude']), float(c['latitude'])
+    if not math.isfinite(lon) or not math.isfinite(lat) or not (-180 <= lon <= 180 and -90 <= lat <= 90):
+        raise ValueError('invalid WGS84 coordinate')
+
+
+def prepare(boundaries, points, metadata, coordinates, provenance, review_margin_m=100, community=()):
     from pyproj import Transformer
     from shapely.geometry import Point
     if not boundaries.crs or not boundaries.crs.is_projected:
@@ -65,12 +80,18 @@ def prepare(boundaries, points, metadata, coordinates, provenance, review_margin
         station = c['station_id']
         if not station or station in station_coords or not c['provenance'].strip():
             raise ValueError('duplicate station or missing coordinate provenance')
-        lon, lat = float(c['longitude']), float(c['latitude'])
-        if not math.isfinite(lon) or not math.isfinite(lat) or not (-180 <= lon <= 180 and -90 <= lat <= 90):
-            raise ValueError('invalid WGS84 coordinate')
+        check_coordinate(c)
         station_coords[station] = c
     mappings, unresolved, review = [], [], []
     transform = Transformer.from_crs("EPSG:4326", boundaries.crs, always_xy=True)
+
+    def locate(c):
+        """(district, metres to its boundary), or (None, None) unless strictly inside one polygon."""
+        position = Point(*transform.transform(float(c['longitude']), float(c['latitude']), errcheck=True))
+        matches = [r for r in records if r['geometry'].contains(position)]
+        if len(matches) != 1:
+            return None, None
+        return matches[0], matches[0]['geometry'].boundary.distance(position)
     for point in sorted(set(points)):
         sensor = 'EEA:' + point
         station = station_by_point.get(point)
@@ -78,18 +99,36 @@ def prepare(boundaries, points, metadata, coordinates, provenance, review_margin
         if not station or not c:
             unresolved.append(dict(sensor_id=sensor,reason='no exact metadata station association' if not station else 'no verified coordinates for '+station))
             continue
-        position = Point(*transform.transform(float(c['longitude']), float(c['latitude']), errcheck=True))
-        matches = [r for r in records if r['geometry'].contains(position)]
-        if len(matches) != 1:
+        district, distance = locate(c)
+        if not district:
             unresolved.append(dict(sensor_id=sensor,reason='outside polygons or on/inside ambiguous boundary'))
             continue
-        district = matches[0]
-        distance = district['geometry'].boundary.distance(position)
         review.append(dict(sensor_id=sensor,station_id=station,district_id=district['id'],boundary_distance_m=distance))
         if distance <= review_margin_m:
             unresolved.append(dict(sensor_id=sensor,reason='within boundary review margin; manual verification required'))
             continue
         mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; exact metadata station={station}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}'))
+    seen = set()
+    for c in sorted(community, key=lambda c: int(c['sensor_id'])):
+        sensor = 'SENSOR_COMMUNITY:' + str(int(c['sensor_id']))
+        exact = str(c['exact_location']).strip()
+        if sensor in seen or exact not in ('0', '1') or not c['provenance'].strip():
+            raise ValueError('duplicate Sensor.Community sensor, unknown exact_location or missing provenance')
+        seen.add(sensor)
+        check_coordinate(c)
+        margin = review_margin_m + (0 if exact == '1' else APPROXIMATE_ERROR_M)
+        location = 'SC_LOCATION:' + str(c['location_id'])
+        district, distance = locate(c)
+        if not district:
+            unresolved.append(dict(sensor_id=sensor,reason='outside the Riga neighbourhood polygons'))
+            continue
+        review.append(dict(sensor_id=sensor,station_id=location,district_id=district['id'],boundary_distance_m=distance))
+        if distance <= margin:
+            unresolved.append(dict(sensor_id=sensor,reason=f'within {margin:g} m boundary review margin'
+                                   f'{"" if exact == "1" else " (approximate location)"}; manual verification required'))
+            continue
+        accuracy = 'exact' if exact == '1' else f'approximate, up to {APPROXIMATE_ERROR_M} m'
+        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; Sensor.Community {location}; location {accuracy}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}'))
     return districts, edges, mappings, unresolved, review, corners
 
 
@@ -108,6 +147,7 @@ def main():
     parser.add_argument('--observations',nargs='+')
     parser.add_argument('--output',default='data/processed/geography')
     parser.add_argument('--review-margin-m',type=float,default=100)
+    parser.add_argument('--sensor-community-coordinates',help='sensor_coordinates.csv: Sensor.Community sensors located by their own coordinates')
     args=parser.parse_args()
     source=Path(args.boundaries)
     sha=hashlib.sha256(source.read_bytes()).hexdigest()
@@ -117,7 +157,8 @@ def main():
     points=set()
     for path in paths:
         points.update(pd.read_parquet(path,columns=['Samplingpoint'])['Samplingpoint'].unique())
-    result=prepare(frames,points,read_csv(args.metadata),read_csv(args.coordinates) if args.coordinates else [],provenance,args.review_margin_m)
+    community=read_csv(args.sensor_community_coordinates) if args.sensor_community_coordinates else []
+    result=prepare(frames,points,read_csv(args.metadata),read_csv(args.coordinates) if args.coordinates else [],provenance,args.review_margin_m,community)
     districts,edges,mappings,unresolved,review,corners=result
     out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
     for name,rows,fields in [

@@ -40,5 +40,8 @@ class CandidateLocationTests(unittest.TestCase):
         from src.graph.__main__ import csv_rows
         with self.assertRaises(ValueError):
             csv_rows(root/'data/processed/geography/candidate_mappings.csv', ['sensor_id','district_id','provenance'])
+        # The provisional EEA candidate is never a verified mapping (Sensor.Community ones may be).
         with open(root/'data/processed/geography/mappings.csv') as f:
-            self.assertEqual(list(csv.DictReader(f)),[])
+            verified={r['sensor_id'] for r in csv.DictReader(f)}
+        self.assertNotIn(candidate['sensor_id'],verified)
+        self.assertFalse(any(s.startswith('EEA:') for s in verified))

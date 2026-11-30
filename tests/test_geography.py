@@ -45,6 +45,26 @@ class GeographyTests(unittest.TestCase):
         self.assertEqual(result[2],[])
         self.assertIn('boundary review',result[3][0]['reason'])
 
+    def test_sensor_community_exact_approximate_and_outside(self):
+        def sensor(sid, metres, exact):
+            return dict(sensor_id=str(sid), longitude=math.degrees(metres/6378137), latitude=0,
+                        exact_location=str(exact), location_id='L'+str(sid), provenance='SYNTHETIC')
+        community = [sensor(1, 880, 1),    # 120 m from the A/B border: exact, assigned
+                     sensor(2, 880, 0),    # same place, approximate: needs 165 m
+                     sensor(3, 700, 0),    # 300 m from the border: approximate, assigned
+                     sensor(4, -1500, 1)]  # outside every polygon
+        result = prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=community)
+        self.assertEqual([m['sensor_id'] for m in result[2]],
+                         ['SENSOR_COMMUNITY:1', 'SENSOR_COMMUNITY:3'])
+        self.assertIn('location approximate', result[2][1]['provenance'])
+        reasons = {u['sensor_id']: u['reason'] for u in result[3]}
+        self.assertIn('approximate location', reasons['SENSOR_COMMUNITY:2'])
+        self.assertIn('outside', reasons['SENSOR_COMMUNITY:4'])
+        with self.assertRaises(ValueError):
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[sensor(1, 0, 1), sensor(1, 0, 1)])
+        with self.assertRaises(ValueError):
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[sensor(1, 0, 'unknown')])
+
     def test_reject_wrong_crs_and_bad_coordinates(self):
         with self.assertRaises(ValueError): prepare(self.boundaries().to_crs(4326),[],[],[],'SYNTHETIC')
         with self.assertRaises(ValueError):
