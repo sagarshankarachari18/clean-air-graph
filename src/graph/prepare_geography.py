@@ -8,6 +8,10 @@ Sensor.Community sensors are located directly from their own coordinates
 (--sensor-community-coordinates, data/processed/sensor_coordinates.csv). Owners can hide
 the exact position; the API then rounds it to 3 decimals, up to APPROXIMATE_ERROR_M away,
 so those sensors need that much more distance from a boundary before they are assigned.
+
+A sensor inside the review margin is assigned only through --reviewed
+(data/processed/geography/reviewed_locations.csv): a person checked its position on a map.
+A review can only confirm the district the geometry computes, never move a sensor.
 """
 import argparse
 import csv
@@ -41,7 +45,10 @@ def check_coordinate(c):
         raise ValueError('invalid WGS84 coordinate')
 
 
-def prepare(boundaries, points, metadata, coordinates, provenance, review_margin_m=100, community=()):
+REVIEW_FIELDS = ['sensor_id', 'district_id', 'reviewed_by', 'review_date', 'evidence']
+
+
+def prepare(boundaries, points, metadata, coordinates, provenance, review_margin_m=100, community=(), reviewed=()):
     from pyproj import Transformer
     from shapely.geometry import Point
     if not boundaries.crs or not boundaries.crs.is_projected:
@@ -82,7 +89,24 @@ def prepare(boundaries, points, metadata, coordinates, provenance, review_margin
             raise ValueError('duplicate station or missing coordinate provenance')
         check_coordinate(c)
         station_coords[station] = c
+    reviews = {}
+    for r in reviewed:
+        if any(not str(r.get(f, '')).strip() for f in REVIEW_FIELDS) or r['sensor_id'] in reviews:
+            raise ValueError('manual review needs ' + ', '.join(REVIEW_FIELDS) + ', once per sensor')
+        reviews[r['sensor_id']] = r
+    used_reviews = set()
     mappings, unresolved, review = [], [], []
+
+    def within_margin(sensor, district, reason):
+        """Inside the margin: a matching manual review assigns it, otherwise it stays unresolved."""
+        r = reviews.get(sensor)
+        if not r:
+            unresolved.append(dict(sensor_id=sensor, reason=reason))
+            return None
+        if r['district_id'] != district['id']:
+            raise ValueError(f'review of {sensor} says {r["district_id"]}, geometry says {district["id"]}')
+        used_reviews.add(sensor)
+        return f'; manually reviewed by {r["reviewed_by"]} on {r["review_date"]}: {r["evidence"]}'
     transform = Transformer.from_crs("EPSG:4326", boundaries.crs, always_xy=True)
 
     def locate(c):
@@ -104,10 +128,12 @@ def prepare(boundaries, points, metadata, coordinates, provenance, review_margin
             unresolved.append(dict(sensor_id=sensor,reason='outside polygons or on/inside ambiguous boundary'))
             continue
         review.append(dict(sensor_id=sensor,station_id=station,district_id=district['id'],boundary_distance_m=distance))
+        note = ''
         if distance <= review_margin_m:
-            unresolved.append(dict(sensor_id=sensor,reason='within boundary review margin; manual verification required'))
-            continue
-        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; exact metadata station={station}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}'))
+            note = within_margin(sensor, district, 'within boundary review margin; manual verification required')
+            if note is None:
+                continue
+        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; exact metadata station={station}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}{note}'))
     seen = set()
     for c in sorted(community, key=lambda c: int(c['sensor_id'])):
         sensor = 'SENSOR_COMMUNITY:' + str(int(c['sensor_id']))
@@ -123,12 +149,17 @@ def prepare(boundaries, points, metadata, coordinates, provenance, review_margin
             unresolved.append(dict(sensor_id=sensor,reason='outside the Riga neighbourhood polygons'))
             continue
         review.append(dict(sensor_id=sensor,station_id=location,district_id=district['id'],boundary_distance_m=distance))
+        note = ''
         if distance <= margin:
-            unresolved.append(dict(sensor_id=sensor,reason=f'within {margin:g} m boundary review margin'
-                                   f'{"" if exact == "1" else " (approximate location)"}; manual verification required'))
-            continue
+            note = within_margin(sensor, district, f'within {margin:g} m boundary review margin'
+                                 f'{"" if exact == "1" else " (approximate location)"}; manual verification required')
+            if note is None:
+                continue
         accuracy = 'exact' if exact == '1' else f'approximate, up to {APPROXIMATE_ERROR_M} m'
-        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; Sensor.Community {location}; location {accuracy}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}'))
+        mappings.append(dict(sensor_id=sensor,district_id=district['id'],provenance=f'{provenance}; Sensor.Community {location}; location {accuracy}; coordinates={c["provenance"]}; boundary_distance_m={distance:.3f}{note}'))
+    unused = set(reviews) - used_reviews
+    if unused:
+        raise ValueError('manual review for a sensor that needs none or was not found: ' + ', '.join(sorted(unused)))
     return districts, edges, mappings, unresolved, review, corners
 
 
@@ -147,6 +178,7 @@ def main():
     parser.add_argument('--observations',nargs='+')
     parser.add_argument('--output',default='data/processed/geography')
     parser.add_argument('--review-margin-m',type=float,default=100)
+    parser.add_argument('--reviewed',help='reviewed_locations.csv: manual confirmations for sensors inside the review margin')
     parser.add_argument('--sensor-community-coordinates',help='sensor_coordinates.csv: Sensor.Community sensors located by their own coordinates')
     args=parser.parse_args()
     source=Path(args.boundaries)
@@ -158,7 +190,7 @@ def main():
     for path in paths:
         points.update(pd.read_parquet(path,columns=['Samplingpoint'])['Samplingpoint'].unique())
     community=read_csv(args.sensor_community_coordinates) if args.sensor_community_coordinates else []
-    result=prepare(frames,points,read_csv(args.metadata),read_csv(args.coordinates) if args.coordinates else [],provenance,args.review_margin_m,community)
+    result=prepare(frames,points,read_csv(args.metadata),read_csv(args.coordinates) if args.coordinates else [],provenance,args.review_margin_m,community,read_csv(args.reviewed) if args.reviewed else [])
     districts,edges,mappings,unresolved,review,corners=result
     out=Path(args.output);out.mkdir(parents=True,exist_ok=True)
     for name,rows,fields in [

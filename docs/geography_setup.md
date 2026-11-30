@@ -106,7 +106,8 @@ not equivalent to reference measurements.
 ```sh
 python -m src.graph.sensor_community   # -> data/processed/sensor_community_hourly_eea_format.parquet
 python -m src.graph.prepare_geography --boundaries data/raw/geography/apkaimes.gpkg \
-  --sensor-community-coordinates data/processed/sensor_coordinates.csv
+  --sensor-community-coordinates data/processed/sensor_coordinates.csv \
+  --reviewed data/processed/geography/reviewed_locations.csv
 python -m src.graph ingest data/processed/sensor_community_hourly_eea_format.parquet --revision 1 --source SENSOR_COMMUNITY
 python -m src.graph geography --districts data/processed/geography/districts.csv --mappings data/processed/geography/mappings.csv --neighbours data/processed/geography/neighbours.csv
 python -m src.graph episodes
@@ -121,6 +122,11 @@ Ingest before `geography`: a mapping requires the sensor node to exist.
   `mapping_review.csv`). When an owner hides the exact position (`exact_location=0`),
   the API rounds to 3 decimals, up to 65 m off at Riga's latitude, so approximate
   sensors need 165 m instead of 100 m from a boundary before they are assigned.
+- Manual review: a sensor inside the margin is assigned only through
+  `reviewed_locations.csv` (sensor, district, reviewer, date, evidence). A review can only
+  confirm the district the geometry computes; a different district, a review for a sensor
+  that needs none, or missing evidence stops the run. The review is kept in the mapping's
+  provenance.
 
 Result for the 8 sensors:
 
@@ -129,10 +135,11 @@ Result for the 8 sensors:
 | 24607 | exact | Ziepniekkalns, 1,177 m from boundary |
 | 19119 | approximate | Brasa, 351 m |
 | 98755 | approximate | Voleri, 427 m |
-| 59265 | exact | Purvciems, 48 m: unresolved, needs manual review |
+| 59265 | exact | Purvciems, 48 m: manually reviewed (on building 36, south of the Teika boundary) |
 | 27269, 40152, 57947, 96368 | mixed | outside the Riga neighbourhood polygons |
 
-Brasa, Ziepniekkalns and Voleri do not border each other. Testing simultaneous
+Brasa, Ziepniekkalns, Voleri and Purvciems do not border each other (59265 is 48 m from
+Teika, which borders Brasa, but the map check places it in Purvciems). Testing simultaneous
 episodes in neighbouring districts needs more sensors inside neighbouring districts.
 The data also does not overlap in time with the EEA series (which ends in 2025), so
 the two sources cannot be compared directly.
