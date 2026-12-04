@@ -8,6 +8,9 @@ from datetime import timedelta
 import pandas as pd
 
 HOUR = timedelta(hours=1)
+# Data sources a Sensor id can come from. The source is part of every id, so the
+# default 'EEA' keeps all existing EEA sensor and observation ids unchanged.
+SOURCES = ('EEA', 'SENSOR_COMMUNITY')
 
 
 def digest(parts):
@@ -26,9 +29,11 @@ def timestamp(value, timezone=None):
     return t.tz_convert('UTC').to_pydatetime()
 
 
-def normalize(row, revision, timezone=None, filename='', metadata=None):
+def normalize(row, revision, timezone=None, filename='', metadata=None, source='EEA'):
     if revision < 0:
         raise ValueError('revision must be nonnegative')
+    if source not in SOURCES:
+        raise ValueError('unknown source: ' + str(source))
     point = str(row.get('Samplingpoint', '')).strip()
     if not point or point in ('None', 'nan'):
         raise ValueError('missing Samplingpoint')
@@ -62,7 +67,6 @@ def normalize(row, revision, timezone=None, filename='', metadata=None):
         reason = 'negative'
     if value is not None and not math.isfinite(value):
         value = None
-    source = 'EEA'
     sensor_id = source + ':' + point
     identity = digest([source, point, '6001', agg, start.isoformat()])
     payload = dict(sensor_id=sensor_id, sampling_point=point, source=source,

@@ -42,8 +42,8 @@ Interpreting those coordinates as WGS84 and transforming to the official boundar
 CRS places the point inside Centrs, approximately 179.843 m from its boundary.
 The table does not explicitly establish its coordinate datum, a location timeline
 covering the complete measurement period, or the hourly `_101` station association.
-Therefore this candidate is **not approved for import**. The current mapping file
-remains empty and real graph LOCATED_IN links remain absent. The PDF's source/hash,
+Therefore this candidate is **not approved for import**. No EEA sensor is in the mapping
+file and EEA sensors have no LOCATED_IN links (only Sensor.Community sensors do). The PDF's source/hash,
 page and limitations are saved in `lvgmc_2021_coordinate_evidence.json`; the full PDF
 is not republished in the repository.
 

@@ -1,3 +1,7 @@
 sensor_id,reason
 EEA:LV/SPO-LV0RKR9_06001_100,no verified coordinates for STA-LV0RKR9
 EEA:LV/SPO-LV0RKR9_06001_101,no exact metadata station association
+SENSOR_COMMUNITY:27269,outside the Riga neighbourhood polygons
+SENSOR_COMMUNITY:40152,outside the Riga neighbourhood polygons
+SENSOR_COMMUNITY:57947,outside the Riga neighbourhood polygons
+SENSOR_COMMUNITY:96368,outside the Riga neighbourhood polygons

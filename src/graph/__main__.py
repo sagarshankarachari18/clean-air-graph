@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 from neo4j import GraphDatabase
 
-from .model import neighbour_pairs, normalize, normalize_candidate_mapping, CANDIDATE_FIELDS
+from .model import neighbour_pairs, normalize, normalize_candidate_mapping, CANDIDATE_FIELDS, SOURCES
 from .store import ROOT, geography, ingest_batch, rebuild, candidate_locations
 
 
@@ -35,6 +35,8 @@ def main():
     ing.add_argument('--batch-size', type=int, default=500)
     ing.add_argument('--metadata', default='data/processed/latvia_pm25_metadata.csv')
     ing.add_argument('--validate-only', action='store_true')
+    ing.add_argument('--source', choices=SOURCES, default='EEA',
+                     help='data source of the files; part of every sensor and observation id')
     sub.add_parser('episodes')
     geo = sub.add_parser('geography')
     for flag in ('districts', 'mappings', 'neighbours'):
@@ -70,7 +72,7 @@ def main():
             for filename in args.files:
                 for index, row in enumerate(pd.read_parquet(filename).to_dict('records')):
                     try:
-                        batch.append(normalize(row, args.revision, args.source_timezone, filename, meta))
+                        batch.append(normalize(row, args.revision, args.source_timezone, filename, meta, args.source))
                     except (ValueError, KeyError, TypeError, OverflowError) as exc:
                         counts['rejected'] += 1
                         if len(errors) < 20:

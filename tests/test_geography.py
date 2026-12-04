@@ -45,6 +45,45 @@ class GeographyTests(unittest.TestCase):
         self.assertEqual(result[2],[])
         self.assertIn('boundary review',result[3][0]['reason'])
 
+    def test_sensor_community_exact_approximate_and_outside(self):
+        def sensor(sid, metres, exact):
+            return dict(sensor_id=str(sid), longitude=math.degrees(metres/6378137), latitude=0,
+                        exact_location=str(exact), location_id='L'+str(sid), provenance='SYNTHETIC')
+        community = [sensor(1, 880, 1),    # 120 m from the A/B border: exact, assigned
+                     sensor(2, 880, 0),    # same place, approximate: needs 165 m
+                     sensor(3, 700, 0),    # 300 m from the border: approximate, assigned
+                     sensor(4, -1500, 1)]  # outside every polygon
+        result = prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=community)
+        self.assertEqual([m['sensor_id'] for m in result[2]],
+                         ['SENSOR_COMMUNITY:1', 'SENSOR_COMMUNITY:3'])
+        self.assertIn('location approximate', result[2][1]['provenance'])
+        reasons = {u['sensor_id']: u['reason'] for u in result[3]}
+        self.assertIn('approximate location', reasons['SENSOR_COMMUNITY:2'])
+        self.assertIn('outside', reasons['SENSOR_COMMUNITY:4'])
+        with self.assertRaises(ValueError):
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[sensor(1, 0, 1), sensor(1, 0, 1)])
+        with self.assertRaises(ValueError):
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[sensor(1, 0, 'unknown')])
+
+    def test_manual_review_confirms_but_never_moves(self):
+        near = dict(sensor_id='5', longitude=math.degrees(950/6378137), latitude=0,
+                    exact_location='1', location_id='L5', provenance='SYNTHETIC')
+        def review(district):
+            return dict(sensor_id='SENSOR_COMMUNITY:5', district_id=district, reviewed_by='tester',
+                        review_date='2026-11-30', evidence='map check')
+        result = prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[near],
+                         reviewed=[review('GEO_RIGA:a')])
+        self.assertEqual(result[2][0]['district_id'], 'GEO_RIGA:a')
+        self.assertIn('manually reviewed by tester', result[2][0]['provenance'])
+        with self.assertRaises(ValueError):  # a review cannot move a sensor to another district
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[near], reviewed=[review('GEO_RIGA:b')])
+        far = dict(near, longitude=math.degrees(-500/6378137))
+        with self.assertRaises(ValueError):  # a review for a sensor that needs none is stale
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[far], reviewed=[review('GEO_RIGA:a')])
+        with self.assertRaises(ValueError):  # evidence is required
+            prepare(self.boundaries(), [], [], [], 'SYNTHETIC', community=[near],
+                    reviewed=[dict(review('GEO_RIGA:a'), evidence='')])
+
     def test_reject_wrong_crs_and_bad_coordinates(self):
         with self.assertRaises(ValueError): prepare(self.boundaries().to_crs(4326),[],[],[],'SYNTHETIC')
         with self.assertRaises(ValueError):

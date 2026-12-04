@@ -37,8 +37,8 @@ all 141 episodes (139 real and 2 synthetic) after geography invalidation.
 
 ## Complete sensor mapping
 
-Current `mappings.csv` contains only its header: no real assignment is fabricated.
-`unresolved.csv` records why each sensor remains unassigned:
+No EEA sensor is assigned yet (Sensor.Community sensors are, see below): no real
+assignment is fabricated. `unresolved.csv` records why each EEA sensor remains unassigned:
 
 - `LV/SPO-LV0RKR9_06001_100`: exact station association STA-LV0RKR9 is present,
   but metadata coordinates are missing.
@@ -90,12 +90,59 @@ WHERE a.id STARTS WITH 'GEO_RIGA:'
 RETURN p;
 ```
 
-No LOCATED_IN links currently connect real sensors to these districts. Consequently,
-real district-level episode results are not yet available. Also, the repository has
-only one hourly PM2.5 sampling point. Even after locating it, observing real pollution
-episodes simultaneously in neighbouring districts requires additional valid hourly
-series from sensors in other districts. Daily data cannot supply the missing hourly
-coverage. Keep synthetic overlap results explicitly labelled as demonstrations.
+Only Sensor.Community sensors currently have LOCATED_IN links (see below). The EEA
+station is still unlocated, and the three located districts are not neighbours of
+each other, so real neighbouring-district overlaps are not yet available. Keep
+synthetic overlap results explicitly labelled as demonstrations.
+
+## Sensor.Community sensors
+
+Sagar's November 2026 hourly averages (`data/processed/sensor_community_hourly_november_2026_complete.csv`,
+scripts 20–27, see [data quality audit](data_quality_audit.md)) are imported as a separate
+source. Sensor ids are `SENSOR_COMMUNITY:<sensor_id>`; the source is part of every id,
+so EEA ids are unchanged. These are low-cost SDS011 sensors, supplementary to EEA and
+not equivalent to reference measurements.
+
+```sh
+python -m src.graph.sensor_community   # -> data/processed/sensor_community_hourly_eea_format.parquet
+python -m src.graph.prepare_geography --boundaries data/raw/geography/apkaimes.gpkg \
+  --sensor-community-coordinates data/processed/sensor_coordinates.csv \
+  --reviewed data/processed/geography/reviewed_locations.csv
+python -m src.graph ingest data/processed/sensor_community_hourly_eea_format.parquet --revision 1 --source SENSOR_COMMUNITY
+python -m src.graph geography --districts data/processed/geography/districts.csv --mappings data/processed/geography/mappings.csv --neighbours data/processed/geography/neighbours.csv
+python -m src.graph episodes
+```
+
+Ingest before `geography`: a mapping requires the sensor node to exist.
+
+- Times: Sensor.Community archive timestamps are UTC, so the converter writes UTC-aware
+  times. Hours without enough readings stay as invalid observations without a value,
+  so they break the 24 h episode window like EEA gaps do.
+- Location: each sensor is located from its own coordinates (location id kept in
+  `mapping_review.csv`). When an owner hides the exact position (`exact_location=0`),
+  the API rounds to 3 decimals, up to 65 m off at Riga's latitude, so approximate
+  sensors need 165 m instead of 100 m from a boundary before they are assigned.
+- Manual review: a sensor inside the margin is assigned only through
+  `reviewed_locations.csv` (sensor, district, reviewer, date, evidence). A review can only
+  confirm the district the geometry computes; a different district, a review for a sensor
+  that needs none, or missing evidence stops the run. The review is kept in the mapping's
+  provenance.
+
+Result for the 8 sensors:
+
+| Sensor | Location | Result |
+|---|---|---|
+| 24607 | exact | Ziepniekkalns, 1,177 m from boundary |
+| 19119 | approximate | Brasa, 351 m |
+| 98755 | approximate | Voleri, 427 m |
+| 59265 | exact | Purvciems, 48 m: manually reviewed (on building 36, south of the Teika boundary) |
+| 27269, 40152, 57947, 96368 | mixed | outside the Riga neighbourhood polygons |
+
+Brasa, Ziepniekkalns, Voleri and Purvciems do not border each other (59265 is 48 m from
+Teika, which borders Brasa, but the map check places it in Purvciems). Testing simultaneous
+episodes in neighbouring districts needs more sensors inside neighbouring districts.
+The data also does not overlap in time with the EEA series (which ends in 2025), so
+the two sources cannot be compared directly.
 
 ## Checks
 
