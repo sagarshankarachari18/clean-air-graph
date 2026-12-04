@@ -45,14 +45,15 @@ class Neo4jIntegration(unittest.TestCase):
             cls.created = True
             port = subprocess.check_output(['docker','port',cls.name,'7687/tcp'],text=True).strip().split(':')[-1]
             cls.driver = GraphDatabase.driver('bolt://127.0.0.1:'+port,auth=('neo4j',cls.password))
-        for attempt in range(60):
+        # Neo4j in Docker Desktop can take ~25 s to accept Bolt connections; allow up to 120 s.
+        for attempt in range(240):
             try:
                 cls.driver.verify_connectivity()
                 with cls.driver.session(database=cls.database) as session:
                     session.run('RETURN 1').consume()
                 break
             except Exception:
-                if attempt == 59: raise
+                if attempt == 239: raise
                 time.sleep(0.5)
         from src.graph.store import ROOT
         with cls.driver.session(database=cls.database) as s:

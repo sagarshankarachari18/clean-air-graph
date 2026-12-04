@@ -59,6 +59,18 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(episodes(r[:20]+r[21:])[0]['start'].hour,20)
         self.assertEqual(episodes(r),e)  # filling late hour restores full episode
 
+    def test_exact_threshold_mean_is_not_an_episode(self):
+        # 12x29.9 then 12x0.1 averages exactly 15, but naive float summation gives 15.000000000000009.
+        # A plain loop, because sum() uses compensated summation on Python 3.12+.
+        r = self.normalized(24)
+        for i, row in enumerate(r):
+            row['value'] = 29.9 if i < 12 else 0.1
+        total = 0.0
+        for x in r:
+            total += x['value']
+        self.assertGreater(total / 24, 15)
+        self.assertEqual(episodes(r), [])
+
     def test_split_merge_remove(self):
         r = self.normalized(80)
         original = episodes(r)

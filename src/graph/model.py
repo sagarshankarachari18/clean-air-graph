@@ -107,7 +107,9 @@ def episodes(rows):
             window.clear()
             continue
         window.append(row['value'])
-        if len(window) != 24 or sum(window) / 24 <= 15:
+        # Rounded so float summation order cannot turn an exact 15.0 mean into 15.000000000000002;
+        # cypher/raw_rolling.cypher applies the same rounding.
+        if len(window) != 24 or round(sum(window) / 24, 6) <= 15:
             continue
         end = t + HOUR
         if result and result[-1]['end'] == t:
