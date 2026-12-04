@@ -114,3 +114,55 @@ The final evaluation will consider data quality, correctness of the graph model,
 See [Neo4j setup and handoff](docs/neo4j_setup.md) for Docker, ingestion,
 revision policy, synthetic demo, Cypher queries and tests. Existing scripts 01–10
 remain the data-collection and inspection pipeline.
+
+### Role 3: how to run
+
+Replay streams observations into Neo4j one record at a time in event-time order, using
+the same graph code as `python -m src.graph ingest`. Testing and evaluation results are in
+[Testing and evaluation plan](docs/testing_plan.md). Run from the project root, with Neo4j
+started as described in [Neo4j setup](docs/neo4j_setup.md):
+
+```powershell
+pip install -r requirements-geography.txt python-dotenv
+python -m unittest discover -v
+
+# Synthetic data in the EEA format (data/sample/), with known episodes
+python -m src.replay.generate_fake_data
+
+# Demo on an empty database: create the sensors, map them to districts, then stream
+python -m src.graph schema
+python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --end 2026-10-01T01:00Z --no-episodes --speed 0
+python -m src.graph geography --districts data/processed/geography/districts.csv --mappings data/sample/mappings.csv --neighbours data/processed/geography/neighbours.csv
+python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --speed 0
+python -m src.replay.replay data/sample/synthetic_rev2.parquet --revision 2 --speed 0
+
+# Real EEA data: times are UTC+1, so a source time zone is required
+python -m src.replay.replay data/raw/eea/riga_pm25/SPO-LV0RKR9_06001_101.parquet --revision 1 --source-timezone Etc/GMT-1 --start 2024-01-01 --end 2024-02-01 --speed 24
+```
+
+`--speed` is hours of data per second (0 = no waiting), `--start` is included and `--end`
+is excluded (UTC). Running the same file and revision again changes nothing.
+
+Dashboard (map of districts with active episodes, PM2.5 per sensor, neighbour overlaps):
+
+```powershell
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+Live demo: "Follow replay" shows the latest hour in the database, so start from an empty
+database: `docker compose down -v` deletes all local Neo4j data, then start it again with
+`docker compose up -d --wait`. Run the first three
+demo commands (schema, sensors, geography), start the dashboard, turn on "Follow replay"
+and stream a few days with `--live-episodes`, which keeps episodes up to date during the
+stream (about 1 hour of data per second with 10 sensors):
+
+```powershell
+python -m src.replay.replay data/sample/synthetic_rev1.parquet --revision 1 --start 2026-10-15 --end 2026-10-20 --speed 1 --live-episodes
+```
+
+Benchmark for the research question (stored episodes vs raw observations), on real data:
+
+```powershell
+python -m src.replay.benchmark --sensor EEA:LV/SPO-LV0RKR9_06001_101 --start 2024-01-01 --windows 1,7,30,90
+```
